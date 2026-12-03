@@ -1,0 +1,65 @@
+
+/* EDUiA STUDIO - ESTILOS PRINCIPALES */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6f4;
+    color: #26352d;
+}
+
+header {
+    background: #126b48;
+    color: white;
+    padding: 35px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+main {
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 30px;
+    text-align: center;
+}
+
+main h2 {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+main p {
+    font-size: 17px;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+button {
+    background: #16845a;
+    color: white;
+    border: none;
+    padding: 15px 22px;
+    margin: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #0d5e3d;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64746a;
+}
