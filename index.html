@@ -1,37 +1,180 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduIA Studio</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EduIA Studio: herramientas de apoyo a la planificación y evaluación para docentes del Perú.">
+  <meta name="theme-color" content="#123b68">
+  <title>EduIA Studio | Asistente pedagógico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="dashboard" aria-label="EduIA Studio, inicio">
+        <span class="brand-mark">E<span>IA</span></span>
+        <span class="brand-copy"><strong>EduIA Studio</strong><small>ASISTENTE PEDAGÓGICO</small></span>
+      </a>
 
-    <header>
-        <h1>EduIA Studio</h1>
-        <p>Tu asistente inteligente para la educación</p>
-    </header>
+      <div class="side-label">ESPACIO DE TRABAJO</div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span> Panel principal</button>
+        <button class="nav-link" data-view="sessions"><span class="nav-icon">▤</span> Sesiones de aprendizaje</button>
+        <button class="nav-link" data-view="rubrics"><span class="nav-icon">▦</span> Rúbricas de evaluación</button>
+        <button class="nav-link" data-view="activities"><span class="nav-icon">✳</span> Actividades educativas</button>
+      </nav>
 
-    <main>
-        <h2>Bienvenido, docente</h2>
+      <div class="side-label resources-label">RECURSOS</div>
+      <nav class="main-nav">
+        <button class="nav-link" data-view="ptc"><span class="nav-icon">◈</span> Pauta de Trabajo Común</button>
+        <button class="nav-link" data-view="library"><span class="nav-icon">▧</span> Biblioteca pedagógica</button>
+      </nav>
 
-        <p>
-            Diseña experiencias de aprendizaje
-            con inteligencia artificial.
-        </p>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-spark">✦</span>
+          <strong>Enseñar con propósito.</strong>
+          <p>Organiza tus ideas y convierte tus objetivos en experiencias de aprendizaje.</p>
+        </div>
+        <div class="profile">
+          <div class="avatar">D</div>
+          <div><strong>Espacio docente</strong><small>Educación básica · Perú</small></div>
+        </div>
+      </div>
+    </aside>
 
-        <button onclick="mostrarBienvenida()">
-Crear sesión de aprendizaje
-</button>
-        <button>Generar una rúbrica</button>
-        <button>Crear actividades educativas</button>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumb"><span>EduIA Studio</span><b>/</b><strong id="breadcrumbCurrent">Panel principal</strong></div>
+        <div class="topbar-right"><span class="status-dot"></span><span>Versión inicial</span><div class="top-avatar">D</div></div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view active" id="view-dashboard">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow">TU ESPACIO DE INNOVACIÓN PEDAGÓGICA</div>
+              <h1>Planifica mejor.<br><span>Enseña con propósito.</span></h1>
+              <p class="welcome-text">Herramientas para acompañar tu trabajo docente, organizar experiencias de aprendizaje y evaluar por competencias.</p>
+            </div>
+            <div class="welcome-art" aria-hidden="true"><div class="art-circle"><span>✦</span></div><div class="art-card art-card-one">CNEB <b>✓</b></div><div class="art-card art-card-two">Ideas que enseñan</div></div>
+          </div>
+
+          <div class="section-heading"><div><div class="eyebrow">EMPIEZA AQUÍ</div><h2>¿Qué deseas preparar hoy?</h2></div><span class="section-caption">Herramientas docentes</span></div>
+          <div class="tool-grid">
+            <article class="tool-card featured">
+              <div class="tool-icon blue">▤</div><span class="tool-tag">PLANIFICACIÓN</span>
+              <h3>Sesión de aprendizaje</h3><p>Organiza propósito, competencias, actividades, evidencias y evaluación.</p>
+              <button class="text-action" data-view="sessions">Crear una sesión <span>→</span></button>
+            </article>
+            <article class="tool-card">
+              <div class="tool-icon teal">▦</div><span class="tool-tag">EVALUACIÓN</span>
+              <h3>Rúbrica analítica</h3><p>Define criterios y niveles de logro para valorar las evidencias.</p>
+              <button class="text-action" data-view="rubrics">Crear una rúbrica <span>→</span></button>
+            </article>
+            <article class="tool-card">
+              <div class="tool-icon violet">✳</div><span class="tool-tag">APRENDIZAJE ACTIVO</span>
+              <h3>Actividades educativas</h3><p>Diseña actividades contextualizadas y retadoras para tus estudiantes.</p>
+              <button class="text-action" data-view="activities">Diseñar actividades <span>→</span></button>
+            </article>
+          </div>
+
+          <div class="lower-grid">
+            <article class="panel ptc-panel">
+              <div class="panel-title"><div><div class="eyebrow">IDENTIDAD PEDAGÓGICA</div><h2>Pauta de Trabajo Común</h2></div><span class="pill">PTC</span></div>
+              <p class="panel-intro">Una ruta compartida para dar coherencia a las experiencias de aprendizaje.</p>
+              <div class="ptc-steps">
+                <div><span>01</span><strong>Situaciones contextualizadas</strong></div>
+                <div><span>02</span><strong>Propósito</strong></div>
+                <div><span>03</span><strong>Saberes previos</strong></div>
+                <div><span>04</span><strong>Metacognición</strong></div>
+              </div>
+              <button class="text-action" data-view="ptc">Ver pauta completa <span>→</span></button>
+            </article>
+            <article class="panel guide-panel">
+              <div class="guide-icon">✦</div><div class="eyebrow">UN RECORDATORIO</div><h2>Del currículo al aula</h2>
+              <p>Parte de una situación significativa, define qué aprenderán tus estudiantes y decide qué evidencia te permitirá reconocer sus avances.</p>
+              <div class="guide-line"><span></span><span></span><span></span></div>
+              <small>Planificación · Mediación · Evaluación</small>
+            </article>
+          </div>
+          <p class="disclaimer">EduIA Studio es una herramienta de apoyo. Revisa y contextualiza cada propuesta antes de utilizarla en el aula.</p>
+        </section>
+
+        <section class="view" id="view-sessions">
+          <div class="page-heading"><div class="eyebrow">PLANIFICACIÓN PEDAGÓGICA</div><h1>Crear sesión de aprendizaje</h1><p>Completa los datos iniciales para elaborar un borrador editable de tu sesión.</p></div>
+          <div class="form-layout">
+            <form class="panel form-panel" id="sessionForm">
+              <div class="form-section-title"><span>01</span><div><h2>Datos de la sesión</h2><p>Contextualiza tu planificación.</p></div></div>
+              <label>Área curricular<input name="area" required placeholder="Ej. Comunicación, Matemática, Inglés"></label>
+              <div class="field-row"><label>Grado<input name="grade" required placeholder="Ej. 2.º de secundaria"></label><label>Duración<input name="duration" placeholder="Ej. 90 minutos"></label></div>
+              <label>Tema o situación significativa<input name="topic" required placeholder="¿Qué aprenderán los estudiantes?"></label>
+              <label>Competencia a desarrollar<textarea name="competence" rows="3" placeholder="Escribe la competencia o el aprendizaje esperado."></textarea></label>
+              <label>Contexto de los estudiantes<textarea name="context" rows="3" placeholder="Describe brevemente el contexto local, escolar o comunitario."></textarea></label>
+              <button class="primary-button" type="submit">Generar borrador de sesión <span>→</span></button>
+            </form>
+            <aside class="panel side-help"><div class="help-symbol">✦</div><h3>Una buena sesión comienza con un propósito claro</h3><p>Procura que las actividades, las evidencias y los criterios de evaluación estén alineados con el aprendizaje esperado.</p><div class="mini-checks"><span>✓ Propósito de aprendizaje</span><span>✓ Actividades secuenciadas</span><span>✓ Evidencia y evaluación</span></div></aside>
+          </div>
+          <div class="output-panel panel hidden" id="sessionOutput" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-rubrics">
+          <div class="page-heading"><div class="eyebrow">EVALUACIÓN FORMATIVA</div><h1>Generar rúbrica</h1><p>Construye una matriz inicial de criterios y niveles de logro.</p></div>
+          <div class="form-layout">
+            <form class="panel form-panel" id="rubricForm">
+              <div class="form-section-title"><span>02</span><div><h2>Características de la evaluación</h2><p>Describe qué evidencia vas a valorar.</p></div></div>
+              <label>Área curricular<input name="area" required placeholder="Ej. Ciencia y Tecnología"></label>
+              <label>Grado<input name="grade" required placeholder="Ej. 3.º de secundaria"></label>
+              <label>Competencia<input name="competence" required placeholder="Competencia que se evaluará"></label>
+              <label>Evidencia de aprendizaje<input name="evidence" required placeholder="Ej. Informe, exposición, prototipo"></label>
+              <label>Criterios de evaluación <small>Escribe un criterio por línea.</small><textarea name="criteria" rows="5" required placeholder="Explica sus conclusiones con base en evidencias.&#10;Organiza la información de manera coherente."></textarea></label>
+              <button class="primary-button" type="submit">Construir rúbrica <span>→</span></button>
+            </form>
+            <aside class="panel side-help"><div class="help-symbol teal-symbol">▦</div><h3>Evalúa el desempeño, no solo el resultado</h3><p>Los criterios deben describir aspectos observables de la actuación o producción del estudiante y guardar relación con la competencia.</p><div class="mini-checks"><span>✓ Criterios claros</span><span>✓ Descriptores observables</span><span>✓ Retroalimentación útil</span></div></aside>
+          </div>
+          <div class="output-panel panel hidden" id="rubricOutput" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-activities">
+          <div class="page-heading"><div class="eyebrow">APRENDIZAJE ACTIVO</div><h1>Crear actividades educativas</h1><p>Diseña una propuesta de actividad a partir de un tema y un contexto real.</p></div>
+          <div class="form-layout">
+            <form class="panel form-panel" id="activityForm">
+              <div class="form-section-title"><span>03</span><div><h2>Diseño de actividad</h2><p>Define el reto que movilizará el aprendizaje.</p></div></div>
+              <label>Área curricular<input name="area" required placeholder="Ej. Matemática"></label>
+              <div class="field-row"><label>Grado<input name="grade" required placeholder="Ej. 1.º de secundaria"></label><label>Tiempo estimado<input name="time" placeholder="Ej. 45 minutos"></label></div>
+              <label>Tema<input name="topic" required placeholder="Tema o contenido"></label>
+              <label>Contexto o problemática<textarea name="context" rows="3" placeholder="Ej. Uso responsable del agua en la comunidad."></textarea></label>
+              <label>Tipo de actividad<select name="type"><option>Resolución de problemas</option><option>Trabajo colaborativo</option><option>Indagación</option><option>Debate y argumentación</option><option>Proyecto creativo</option></select></label>
+              <button class="primary-button" type="submit">Proponer actividad <span>→</span></button>
+            </form>
+            <aside class="panel side-help"><div class="help-symbol violet-symbol">✳</div><h3>Conecta el aprendizaje con la vida real</h3><p>Una actividad retadora invita a explorar, tomar decisiones, crear, argumentar o resolver una situación relevante.</p><div class="mini-checks"><span>✓ Reto significativo</span><span>✓ Participación activa</span><span>✓ Producto o evidencia</span></div></aside>
+          </div>
+          <div class="output-panel panel hidden" id="activityOutput" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-ptc">
+          <div class="page-heading"><div class="eyebrow">RUTA PEDAGÓGICA</div><h1>Pauta de Trabajo Común</h1><p>Los cuatro procedimientos compartidos para orientar el diseño de experiencias de aprendizaje.</p></div>
+          <div class="ptc-detail-grid">
+            <article class="panel ptc-detail"><span>01</span><h2>Situaciones contextualizadas</h2><p>Plantear situaciones vinculadas con el contexto y las experiencias de los estudiantes, que despierten interés y movilicen aprendizajes.</p></article>
+            <article class="panel ptc-detail"><span>02</span><h2>Propósito</h2><p>Comunicar con claridad qué se espera aprender y para qué será útil ese aprendizaje.</p></article>
+            <article class="panel ptc-detail"><span>03</span><h2>Saberes previos</h2><p>Recuperar lo que los estudiantes conocen, piensan o han experimentado sobre la situación propuesta.</p></article>
+            <article class="panel ptc-detail"><span>04</span><h2>Metacognición</h2><p>Promover la reflexión sobre lo aprendido, las estrategias utilizadas y los aspectos que necesitan seguir mejorando.</p></article>
+          </div>
+          <div class="notice-box"><strong>Nota:</strong> Esta sección presenta la estructura de cuatro procedimientos que se ha definido para la PTC de la institución. Ajusta su desarrollo a los acuerdos pedagógicos vigentes.</div>
+        </section>
+
+        <section class="view" id="view-library">
+          <div class="page-heading"><div class="eyebrow">RECURSOS DOCENTES</div><h1>Biblioteca pedagógica</h1><p>Un espacio para organizar recursos que acompañen tu planificación.</p></div>
+          <div class="empty-library panel"><div class="empty-icon">▧</div><h2>Tu biblioteca está por construirse</h2><p>En una siguiente etapa podremos incorporar plantillas, documentos de referencia, materiales y recursos descargables.</p><button class="secondary-button" data-view="dashboard">Volver al panel principal</button></div>
+        </section>
+      </div>
     </main>
-
-    <footer>
-        <p>EduIA Studio © 2026</p>
-    </footer>
-<script src="script.js"></script>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
 </body>
 </html>
