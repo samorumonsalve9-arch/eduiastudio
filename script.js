@@ -1,8 +1,140 @@
-// EduIA Studio
-// Nuestro primer programa JavaScript
+// EduIA Studio - interacciones de la primera versión
+const views = {
+  dashboard: "Panel principal",
+  sessions: "Sesiones de aprendizaje",
+  rubrics: "Rúbricas de evaluación",
+  activities: "Actividades educativas",
+  ptc: "Pauta de Trabajo Común",
+  library: "Biblioteca pedagógica"
+};
 
-function mostrarBienvenida() {
-    alert("¡Bienvenido a EduIA Studio!");
+function showView(name) {
+  if (!views[name]) return;
+  document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+  const target = document.getElementById("view-" + name);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".nav-link").forEach(link => link.classList.toggle("active", link.dataset.view === name));
+  document.getElementById("breadcrumbCurrent").textContent = views[name];
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({top: 0, behavior: "smooth"});
 }
 
-console.log("EduIA Studio está funcionando");
+document.querySelectorAll("[data-view]").forEach(control => {
+  control.addEventListener("click", event => {
+    event.preventDefault();
+    showView(control.dataset.view);
+  });
+});
+
+document.getElementById("menuToggle").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
+});
+
+function formData(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+function escapeHtml(value) {
+  return String(value || "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+function showOutput(id, markup) {
+  const output = document.getElementById(id);
+  output.innerHTML = markup;
+  output.classList.remove("hidden");
+  output.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function addCopyButton(container) {
+  const button = container.querySelector("[data-copy]");
+  if (!button) return;
+  button.addEventListener("click", async () => {
+    const content = container.querySelector(".generated-content");
+    try {
+      await navigator.clipboard.writeText(content.innerText);
+      showToast("Contenido copiado. Ya puedes pegarlo en tu documento.");
+    } catch {
+      showToast("Selecciona el contenido y cópialo manualmente.");
+    }
+  });
+}
+function safeList(items) {
+  return items.map(item => "<li>" + escapeHtml(item) + "</li>").join("");
+}
+
+document.getElementById("sessionForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const data = formData(event.currentTarget);
+  const duration = data.duration || "Por definir";
+  const competence = data.competence || "Precisar la competencia del área según el CNEB.";
+  const context = data.context || "Incorporar una situación cercana a la realidad de los estudiantes.";
+  showOutput("sessionOutput", `
+    <div class="generated-content">
+      <div class="eyebrow">BORRADOR EDITABLE · PLANIFICACIÓN</div>
+      <h2>Sesión de aprendizaje</h2>
+      <div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · ${escapeHtml(duration)}</div>
+      <h3>1. Título o situación de aprendizaje</h3><p>${escapeHtml(data.topic)}</p>
+      <h3>2. Competencia</h3><p>${escapeHtml(competence)}</p>
+      <h3>3. Contexto</h3><p>${escapeHtml(context)}</p>
+      <h3>4. Propósito de aprendizaje</h3><p>Al finalizar la sesión, los estudiantes desarrollarán aprendizajes vinculados con ${escapeHtml(data.topic)}, movilizando la competencia seleccionada y comunicando sus avances mediante una evidencia pertinente.</p>
+      <h3>5. Secuencia sugerida</h3>
+      <ul>
+        <li><strong>Inicio:</strong> Presentar una situación contextualizada, recuperar saberes previos y comunicar el propósito y los criterios.</li>
+        <li><strong>Desarrollo:</strong> Proponer actividades retadoras, acompañar la construcción de aprendizajes y brindar retroalimentación oportuna.</li>
+        <li><strong>Cierre:</strong> Socializar evidencias, valorar los avances y promover la metacognición.</li>
+      </ul>
+      <h3>6. Evidencia y evaluación</h3><p>Definir una producción o actuación observable y criterios alineados con la competencia y el propósito.</p>
+      <p><em>Este borrador requiere completar desempeños, criterios, recursos y actividades específicas de acuerdo con la programación curricular.</em></p>
+    </div>
+    <div class="output-actions"><button type="button" data-copy>Copiar borrador</button><button type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>`);
+  addCopyButton(document.getElementById("sessionOutput"));
+});
+
+document.getElementById("rubricForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const data = formData(event.currentTarget);
+  const criteria = data.criteria.split("\n").map(x => x.trim()).filter(Boolean);
+  const rows = criteria.map((criterion,index) => `<tr><td>${index+1}. ${escapeHtml(criterion)}</td><td>Describe con precisión el desempeño esperado y lo realiza de manera autónoma.</td><td>Alcanza lo esperado en los aspectos principales.</td><td>Muestra avances, pero requiere acompañamiento en algunos aspectos.</td><td>Requiere apoyo frecuente para desarrollar el criterio.</td></tr>`).join("");
+  showOutput("rubricOutput", `
+    <div class="generated-content">
+      <div class="eyebrow">BORRADOR EDITABLE · EVALUACIÓN</div>
+      <h2>Rúbrica analítica</h2><div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · Evidencia: ${escapeHtml(data.evidence)}</div>
+      <p><strong>Competencia:</strong> ${escapeHtml(data.competence)}</p>
+      <table class="output-table"><thead><tr><th>Criterios</th><th>Logro destacado</th><th>Logro esperado</th><th>En proceso</th><th>En inicio</th></tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:12px"><em>Los descriptores son ejemplos iniciales. Ajústalos al estándar, desempeño y propósito de aprendizaje correspondiente; no constituyen descriptores oficiales del MINEDU.</em></p>
+    </div>
+    <div class="output-actions"><button type="button" data-copy>Copiar rúbrica</button><button type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>`);
+  addCopyButton(document.getElementById("rubricOutput"));
+});
+
+document.getElementById("activityForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const data = formData(event.currentTarget);
+  const context = data.context || "una situación cercana a la comunidad educativa";
+  showOutput("activityOutput", `
+    <div class="generated-content">
+      <div class="eyebrow">PROPUESTA INICIAL · ACTIVIDAD</div>
+      <h2>${escapeHtml(data.type)}</h2>
+      <div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · ${escapeHtml(data.time || "Tiempo por definir")}</div>
+      <h3>Reto o situación</h3><p>En el contexto de ${escapeHtml(context)}, los estudiantes explorarán el tema ${escapeHtml(data.topic)} y plantearán una respuesta fundamentada.</p>
+      <h3>Propósito</h3><p>Movilizar aprendizajes del área mediante una experiencia activa vinculada con ${escapeHtml(data.topic)}.</p>
+      <h3>Desarrollo sugerido</h3>
+      <ul>
+        <li><strong>Explorar:</strong> Presentar el reto, recoger ideas y formular preguntas.</li>
+        <li><strong>Desarrollar:</strong> Organizar equipos o trabajo individual para investigar, resolver o crear una propuesta.</li>
+        <li><strong>Compartir:</strong> Presentar los resultados y contrastarlos con criterios acordados.</li>
+        <li><strong>Reflexionar:</strong> Identificar qué aprendieron, qué estrategias funcionaron y qué necesitan mejorar.</li>
+      </ul>
+      <h3>Evidencia posible</h3><p>Una producción, explicación, solución, prototipo o presentación que permita observar el aprendizaje.</p>
+      <h3>Preguntas para la reflexión</h3><ul><li>¿Qué estrategia te ayudó a resolver el reto?</li><li>¿Qué evidencia respalda tu propuesta?</li><li>¿Qué mejorarías después de recibir retroalimentación?</li></ul>
+      <p><em>Adapta la propuesta a la competencia, las características del grupo y los recursos disponibles.</em></p>
+    </div>
+    <div class="output-actions"><button type="button" data-copy>Copiar actividad</button><button type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>`);
+  addCopyButton(document.getElementById("activityOutput"));
+});
+
+console.log("EduIA Studio: interfaz y módulos iniciales listos.");
