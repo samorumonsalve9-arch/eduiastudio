@@ -22,6 +22,7 @@
       <div class="side-label">ESPACIO DE TRABAJO</div>
       <nav class="main-nav" aria-label="Navegación principal">
         <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span> Panel principal</button>
+        <button class="nav-link" data-view="planning"><span class="nav-icon">▤</span> Planificación curricular</button>
         <button class="nav-link" data-view="sessions"><span class="nav-icon">▤</span> Sesiones de aprendizaje</button>
         <button class="nav-link" data-view="rubrics"><span class="nav-icon">▦</span> Rúbricas de evaluación</button>
         <button class="nav-link" data-view="activities"><span class="nav-icon">✳</span> Actividades educativas</button>
@@ -104,6 +105,82 @@
             </article>
           </div>
           <p class="disclaimer">EduIA Studio es una herramienta de apoyo. Revisa y contextualiza cada propuesta antes de utilizarla en el aula.</p>
+        </section>
+
+
+        <section class="view" id="view-planning">
+          <div class="page-heading"><div class="eyebrow">GESTIÓN CURRICULAR INSTITUCIONAL</div><h1>Planificación curricular</h1><p>Organiza la información de tu institución, registra docentes y construye la ruta programación anual → unidades → sesiones.</p></div>
+          <div class="notice-box"><strong>Espacio de trabajo local:</strong> en esta etapa los registros se guardan en este navegador. Para compartirlos entre docentes y equipos se habilitará posteriormente una base de datos institucional con acceso seguro.</div>
+          <div class="planning-stats" id="planningStats"><article class="panel"><span>Institución</span><strong id="statInstitution">Sin configurar</strong></article><article class="panel"><span>Docentes</span><strong id="statTeachers">0</strong></article><article class="panel"><span>Programaciones</span><strong id="statPrograms">0</strong></article><article class="panel"><span>Unidades</span><strong id="statUnits">0</strong></article></div>
+          <div class="planning-tabs" role="tablist" aria-label="Gestión curricular">
+            <button class="planning-tab active" data-plan-tab="institution">Institución y docentes</button>
+            <button class="planning-tab" data-plan-tab="programs">Programaciones anuales</button>
+            <button class="planning-tab" data-plan-tab="units">Unidades de aprendizaje</button>
+          </div>
+          <section class="planning-pane active" id="plan-institution">
+            <div class="planning-columns">
+              <form class="panel form-panel" id="institutionForm">
+                <div class="form-section-title"><span>01</span><div><h2>Datos de la institución</h2><p>Configura el espacio institucional de trabajo.</p></div></div>
+                <label>Nombre de la institución educativa<input name="name" required placeholder="Ej. I.E. 60993 Ramón Castilla y Marquesado"></label>
+                <div class="field-row"><label>Código modular<input name="code" placeholder="Código modular"></label><label>Gestión<select name="management"><option value="">Seleccionar</option><option>Pública</option><option>Privada</option><option>De convenio</option></select></label></div>
+                <div class="field-row"><label>Departamento / región<input name="region" placeholder="Ej. Loreto"></label><label>Provincia<input name="province" placeholder="Ej. Maynas"></label></div>
+                <div class="field-row"><label>Distrito<input name="district" placeholder="Ej. Belén"></label><label>Nivel educativo<input name="levels" placeholder="Ej. Primaria y secundaria"></label></div>
+                <button class="primary-button" type="submit">Guardar institución</button>
+              </form>
+              <form class="panel form-panel" id="teacherForm">
+                <div class="form-section-title"><span>02</span><div><h2>Registrar docente</h2><p>Agrega integrantes del equipo pedagógico.</p></div></div>
+                <label>Nombres y apellidos<input name="name" required placeholder="Nombre completo"></label>
+                <div class="field-row"><label>Área curricular<input name="area" required placeholder="Ej. Matemática"></label><label>Nivel / grado<input name="grade" placeholder="Ej. Secundaria · 1.º"></label></div>
+                <label>Secciones a cargo<input name="sections" placeholder="Ej. A, B, C"></label>
+                <button class="primary-button" type="submit">Agregar docente</button>
+              </form>
+            </div>
+            <div class="panel data-panel"><div class="panel-title"><div><div class="eyebrow">EQUIPO INSTITUCIONAL</div><h2>Docentes registrados</h2></div></div><div id="teacherList" class="empty-state">Aún no hay docentes registrados.</div></div>
+          </section>
+          <section class="planning-pane" id="plan-programs">
+            <div class="planning-columns">
+              <form class="panel form-panel" id="programImportForm">
+                <div class="form-section-title"><span>03</span><div><h2>Importar programación</h2><p>Selecciona un documento curricular existente.</p></div></div>
+                <label>Archivo de programación<input type="file" name="file" id="programFile" accept=".docx,.pdf,.doc,.txt,.csv"></label>
+                <p class="field-hint">La selección del archivo queda preparada. La lectura estructurada de Word/PDF se habilitará con el servicio de procesamiento documental del backend. Por ahora puedes registrar los datos manualmente o guardar una referencia al archivo.</p>
+                <button class="primary-button" type="submit">Registrar documento seleccionado</button>
+              </form>
+              <form class="panel form-panel" id="programForm">
+                <div class="form-section-title"><span>04</span><div><h2>Crear programación anual</h2><p>Registra la estructura curricular del año.</p></div></div>
+                <label>Nombre de la programación<input name="title" required placeholder="Ej. Programación anual de Matemática 2027"></label>
+                <div class="field-row"><label>Área curricular<input name="area" required placeholder="Ej. Matemática"></label><label>Nivel / grado<input name="grade" required placeholder="Ej. Secundaria · 1.º"></label></div>
+                <div class="field-row"><label>Ciclo<input name="cycle" placeholder="Ej. VI"></label><label>Año académico<input name="year" type="number" min="2024" max="2040" value="2027"></label></div>
+                <label>Docente responsable<select name="teacher" id="programTeacher"><option value="">Seleccionar docente (opcional)</option></select></label>
+                <label>Competencias y organización curricular<textarea name="competencies" rows="3" placeholder="Registra las competencias, capacidades y desempeños que correspondan."></textarea></label>
+                <label>Calendarización y unidades<textarea name="calendar" rows="3" placeholder="Bimestres, periodos, títulos de unidades y duración."></textarea></label>
+                <button class="primary-button" type="submit">Guardar programación anual</button>
+              </form>
+            </div>
+            <div class="panel data-panel"><div class="panel-title"><div><div class="eyebrow">PLANIFICACIONES</div><h2>Programaciones registradas</h2></div></div><div id="programList" class="empty-state">Aún no hay programaciones registradas.</div></div>
+          </section>
+          <section class="planning-pane" id="plan-units">
+            <div class="planning-columns">
+              <form class="panel form-panel" id="unitImportForm">
+                <div class="form-section-title"><span>05</span><div><h2>Importar unidad existente</h2><p>Registra una unidad que ya fue elaborada.</p></div></div>
+                <label>Documento de unidad<input type="file" name="file" id="unitFile" accept=".docx,.pdf,.doc,.txt"></label>
+                <p class="field-hint">En esta versión se registra el archivo y su referencia; la extracción automática de tablas, desempeños y cronogramas requiere el procesador documental.</p>
+                <button class="primary-button" type="submit">Registrar unidad importada</button>
+              </form>
+              <form class="panel form-panel" id="unitForm">
+                <div class="form-section-title"><span>06</span><div><h2>Crear unidad desde cero</h2><p>Vincúlala con una programación anual.</p></div></div>
+                <label>Programación anual<select name="programId" id="unitProgram" required><option value="">Seleccionar programación</option></select></label>
+                <label>Título de la unidad<input name="title" required placeholder="Título de la unidad de aprendizaje"></label>
+                <label>Situación significativa<textarea name="situation" rows="4" placeholder="Describe el contexto, desafío y preguntas retadoras."></textarea></label>
+                <div class="field-row"><label>Producto / evidencia<input name="product" placeholder="Ej. Tríptico informativo"></label><label>Duración<input name="duration" placeholder="Ej. 4 semanas"></label></div>
+                <label>Campos temáticos<textarea name="topics" rows="2" placeholder="Temas y contenidos vinculados."></textarea></label>
+                <label>Desempeños priorizados<textarea name="performances" rows="3" placeholder="Desempeños correspondientes al grado y a la unidad."></textarea></label>
+                <label>Criterios e instrumentos<textarea name="assessment" rows="2" placeholder="Criterios de evaluación e instrumentos previstos."></textarea></label>
+                <button class="primary-button" type="submit">Guardar unidad de aprendizaje</button>
+              </form>
+            </div>
+            <div class="panel data-panel"><div class="panel-title"><div><div class="eyebrow">SECUENCIA CURRICULAR</div><h2>Unidades registradas</h2></div></div><div id="unitList" class="empty-state">Aún no hay unidades registradas.</div></div>
+          </section>
+          <p class="disclaimer">Los documentos importados no se modifican. Verifica los datos extraídos y conserva la fuente original. La información curricular debe ser validada por el equipo docente antes de generar sesiones.</p>
         </section>
 
         <section class="view" id="view-sessions">
