@@ -115,7 +115,26 @@
               <div class="field-row"><label>Grado<input name="grade" required placeholder="Ej. 2.º de secundaria"></label><label>Duración<input name="duration" placeholder="Ej. 90 minutos"></label></div>
               <label>Tema o situación significativa<input name="topic" required placeholder="¿Qué aprenderán los estudiantes?"></label>
               <label>Competencia a desarrollar<textarea name="competence" rows="3" placeholder="Escribe la competencia o el aprendizaje esperado."></textarea></label>
-              <label>Contexto de los estudiantes<textarea name="context" rows="3" placeholder="Describe brevemente el contexto local, escolar o comunitario."></textarea></label>
+              <div class="field-row">
+                <label>Macroregión del Perú
+                  <select name="macroregion" required>
+                    <option value="">Selecciona una macroregión</option>
+                    <option>Costa</option><option>Andes</option><option>Amazonía</option>
+                  </select>
+                </label>
+                <label>Departamento / región
+                  <input name="region" placeholder="Ej. Piura, Cusco, Loreto">
+                </label>
+              </div>
+              <div class="field-row">
+                <label>Provincia y distrito<input name="locality" placeholder="Ej. Huamanga, Ayacucho"></label>
+                <label>Ámbito
+                  <select name="setting"><option value="">No especificado</option><option>Urbano</option><option>Rural</option><option>Urbano-rural</option>
+                  </select>
+                </label>
+              </div>
+              <label>Contexto de los estudiantes<textarea name="context" rows="3" placeholder="Describe características sociales, culturales, lingüísticas, ambientales o productivas de la comunidad. Evita generalizaciones; parte de la realidad del grupo."></textarea></label>
+              <p class="field-hint">La macroregión orienta la contextualización, pero no determina automáticamente la situación significativa. Describe la realidad concreta de tus estudiantes.</p>
               <button class="primary-button" type="submit">Generar borrador de sesión <span>→</span></button>
             </form>
             <aside class="panel side-help"><div class="help-symbol">✦</div><h3>Una buena sesión comienza con un propósito claro</h3><p>Procura que las actividades, las evidencias y los criterios de evaluación estén alineados con el aprendizaje esperado.</p><div class="mini-checks"><span>✓ Propósito de aprendizaje</span><span>✓ Actividades secuenciadas</span><span>✓ Evidencia y evaluación</span></div></aside>
@@ -148,7 +167,13 @@
               <label>Área curricular<input name="area" required placeholder="Ej. Matemática"></label>
               <div class="field-row"><label>Grado<input name="grade" required placeholder="Ej. 1.º de secundaria"></label><label>Tiempo estimado<input name="time" placeholder="Ej. 45 minutos"></label></div>
               <label>Tema<input name="topic" required placeholder="Tema o contenido"></label>
-              <label>Contexto o problemática<textarea name="context" rows="3" placeholder="Ej. Uso responsable del agua en la comunidad."></textarea></label>
+              <div class="field-row">
+                <label>Macroregión
+                  <select name="macroregion"><option value="">Selecciona</option><option>Costa</option><option>Andes</option><option>Amazonía</option></select>
+                </label>
+                <label>Departamento / región<input name="region" placeholder="Ej. La Libertad, Puno, San Martín"></label>
+              </div>
+              <label>Contexto o problemática<textarea name="context" rows="3" placeholder="Describe una situación real de la comunidad educativa y su entorno."></textarea></label>
               <label>Tipo de actividad<select name="type"><option>Resolución de problemas</option><option>Trabajo colaborativo</option><option>Indagación</option><option>Debate y argumentación</option><option>Proyecto creativo</option></select></label>
               <button class="primary-button" type="submit">Proponer actividad <span>→</span></button>
             </form>
@@ -174,14 +199,24 @@
         </section>
 
         <section class="view" id="view-ptc">
-          <div class="page-heading"><div class="eyebrow">RUTA PEDAGÓGICA</div><h1>Pauta de Trabajo Común</h1><p>Los cuatro procedimientos compartidos para orientar el diseño de experiencias de aprendizaje.</p></div>
+          <div class="page-heading"><div class="eyebrow">DESARROLLO PROFESIONAL DOCENTE</div><h1>PTC y Ciclo de Formación Interna</h1><p>Recursos adaptables para el trabajo colegiado, la reflexión sobre la práctica y la mejora continua en instituciones educativas de todo el Perú.</p></div>
+          <div class="notice-box"><strong>Enfoque nacional:</strong> EduIA Studio no establece una única Pauta de Trabajo Común para todas las escuelas. Cada institución puede incorporar sus acuerdos pedagógicos, prioridades, características territoriales y documentos de gestión.</div>
+          <div class="section-heading"><div><div class="eyebrow">RECURSO INSTITUCIONAL</div><h2>Pauta de Trabajo Común (PTC)</h2></div><span class="section-caption">Modelo configurable</span></div>
           <div class="ptc-detail-grid">
             <article class="panel ptc-detail"><span>01</span><h2>Situaciones contextualizadas</h2><p>Plantear situaciones vinculadas con el contexto y las experiencias de los estudiantes, que despierten interés y movilicen aprendizajes.</p></article>
             <article class="panel ptc-detail"><span>02</span><h2>Propósito</h2><p>Comunicar con claridad qué se espera aprender y para qué será útil ese aprendizaje.</p></article>
             <article class="panel ptc-detail"><span>03</span><h2>Saberes previos</h2><p>Recuperar lo que los estudiantes conocen, piensan o han experimentado sobre la situación propuesta.</p></article>
             <article class="panel ptc-detail"><span>04</span><h2>Metacognición</h2><p>Promover la reflexión sobre lo aprendido, las estrategias utilizadas y los aspectos que necesitan seguir mejorando.</p></article>
           </div>
-          <div class="notice-box"><strong>Nota:</strong> Esta sección presenta la estructura de cuatro procedimientos que se ha definido para la PTC de la institución. Ajusta su desarrollo a los acuerdos pedagógicos vigentes.</div>
+          <div class="notice-box"><strong>Ejemplo institucional:</strong> La I.E. 60993 Ramón Castilla y Marquesado ha definido estos cuatro procedimientos para su PTC: situaciones contextualizadas, propósito, saberes previos y metacognición. Se presentan como una experiencia de referencia que otras instituciones pueden adaptar, modificar o reemplazar según sus acuerdos.</div>
+          <div class="section-heading"><div><div class="eyebrow">FORMACIÓN EN SERVICIO</div><h2>Ciclo de Formación Interna (CFI)</h2></div><span class="section-caption">Opción según contexto institucional</span></div>
+          <div class="ptc-detail-grid">
+            <article class="panel ptc-detail"><span>01 · PROPÓSITO</span><h2>Mejora continua de la práctica</h2><p>El CFI busca fortalecer competencias profesionales y personales docentes mediante el reconocimiento de las prácticas pedagógicas, la identificación de oportunidades de mejora y el trabajo colaborativo.</p></article>
+            <article class="panel ptc-detail"><span>02 · ORGANIZACIÓN</span><h2>Trabajo colegiado</h2><p>Promueve comunidades profesionales de aprendizaje y espacios de análisis, diálogo y reflexión compartida en la institución educativa.</p></article>
+            <article class="panel ptc-detail"><span>03 · HERRAMIENTAS</span><h2>PTC y acompañamiento entre pares</h2><p>Según las orientaciones del programa, pueden desarrollarse estrategias como reuniones de trabajo colegiado, acompañamiento interno entre pares y sesiones clínicas.</p></article>
+            <article class="panel ptc-detail"><span>04 · FLEXIBILIDAD</span><h2>CFI no es requisito para usar EduIA</h2><p>Las instituciones que participan en el CFI pueden organizar aquí sus procesos. Las demás pueden aprovechar los recursos de planificación, colaboración y reflexión sin declarar que implementan el programa.</p></article>
+          </div>
+          <div class="notice-box"><strong>Importante:</strong> El CFI es un programa del MINEDU implementado mediante orientaciones y procesos dirigidos a instituciones participantes. EduIA Studio lo incorpora como marco de referencia opcional; no presume que todas las escuelas del país estén incorporadas ni reemplaza las orientaciones oficiales del SIFODS.</div>
         </section>
 
         <section class="view" id="view-library">
