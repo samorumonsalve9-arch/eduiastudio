@@ -220,3 +220,63 @@ setProvider(savedProvider);
 providerButtons.forEach(button => button.addEventListener("click", () => setProvider(button.dataset.provider)));
 
 console.log("EduIA Studio: interfaz y módulos iniciales listos.");
+
+/* Gestión curricular institucional: almacenamiento local de esta versión */
+const EDU_STORE_KEY = "eduia-institution-workspace-v1";
+function loadWorkspace(){
+  try{return JSON.parse(localStorage.getItem(EDU_STORE_KEY))||{institution:null,teachers:[],programs:[],units:[],imports:[]};}
+  catch{return {institution:null,teachers:[],programs:[],units:[],imports:[]};}
+}
+let workspace=loadWorkspace();
+function saveWorkspace(){try{localStorage.setItem(EDU_STORE_KEY,JSON.stringify(workspace));}catch{showToast("No se pudo guardar. Revisa el espacio disponible del navegador.");}}
+function makeId(){return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function renderWorkspace(){
+ const el=id=>document.getElementById(id);
+ if(!el("teacherList"))return;
+ el("statInstitution").textContent=workspace.institution?.name||"Sin configurar";
+ el("statTeachers").textContent=workspace.teachers.length;
+ el("statPrograms").textContent=workspace.programs.length;
+ el("statUnits").textContent=workspace.units.length;
+ el("teacherList").innerHTML=workspace.teachers.length?'<div class="record-list">'+workspace.teachers.map(t=>'<div class="record-item"><div><strong>'+escapeHtml(t.name)+'</strong><small>'+escapeHtml(t.area)+' · '+escapeHtml(t.grade||"Grado no indicado")+' · Secciones: '+escapeHtml(t.sections||"No indicadas")+'</small></div><button class="record-remove" data-remove-teacher="'+t.id+'">Quitar</button></div>').join("")+'</div>':'<div class="empty-state">Aún no hay docentes registrados.</div>';
+ el("programList").innerHTML=workspace.programs.length?'<div class="record-list">'+workspace.programs.map(p=>'<div class="record-item"><div><strong>'+escapeHtml(p.title)+'</strong><small>'+escapeHtml(p.area)+' · '+escapeHtml(p.grade)+' · '+escapeHtml(p.year)+' · '+escapeHtml(p.teacher||"Sin responsable asignado")+'</small></div><span class="record-tag">Programación</span></div>').join("")+'</div>':'<div class="empty-state">Aún no hay programaciones registradas.</div>';
+ el("unitList").innerHTML=workspace.units.length?'<div class="record-list">'+workspace.units.map(u=>'<div class="record-item"><div><strong>'+escapeHtml(u.title)+'</strong><small>'+escapeHtml(u.programTitle)+' · '+escapeHtml(u.product||"Producto por definir")+' · '+escapeHtml(u.duration||"Duración por definir")+'</small></div><span class="record-tag">Unidad</span></div>').join("")+'</div>':'<div class="empty-state">Aún no hay unidades registradas.</div>';
+ const teacherSelect=el("programTeacher"), currentTeacher=teacherSelect.value;
+ teacherSelect.innerHTML='<option value="">Seleccionar docente (opcional)</option>'+workspace.teachers.map(t=>'<option>'+escapeHtml(t.name)+'</option>').join("");
+ if(currentTeacher)teacherSelect.value=currentTeacher;
+ const programSelect=el("unitProgram"), currentProgram=programSelect.value;
+ programSelect.innerHTML='<option value="">Seleccionar programación</option>'+workspace.programs.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.title)+'</option>').join("");
+ if(currentProgram)programSelect.value=currentProgram;
+}
+document.querySelectorAll("[data-plan-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+ document.querySelectorAll("[data-plan-tab]").forEach(x=>x.classList.toggle("active",x===tab));
+ document.querySelectorAll(".planning-pane").forEach(x=>x.classList.toggle("active",x.id==="plan-"+tab.dataset.planTab));
+}));
+document.getElementById("institutionForm")?.addEventListener("submit",e=>{
+ e.preventDefault();workspace.institution=formData(e.currentTarget);saveWorkspace();renderWorkspace();showToast("Datos institucionales guardados en este navegador.");
+});
+document.getElementById("teacherForm")?.addEventListener("submit",e=>{
+ e.preventDefault();const d=formData(e.currentTarget);workspace.teachers.push({...d,id:makeId()});saveWorkspace();e.currentTarget.reset();renderWorkspace();showToast("Docente agregado al equipo institucional.");
+});
+document.getElementById("teacherList")?.addEventListener("click",e=>{
+ const id=e.target.dataset.removeTeacher;if(!id)return;
+ workspace.teachers=workspace.teachers.filter(t=>t.id!==id);saveWorkspace();renderWorkspace();
+});
+document.getElementById("programForm")?.addEventListener("submit",e=>{
+ e.preventDefault();const d=formData(e.currentTarget);workspace.programs.push({...d,id:makeId()});saveWorkspace();e.currentTarget.reset();renderWorkspace();showToast("Programación anual registrada.");
+});
+document.getElementById("unitForm")?.addEventListener("submit",e=>{
+ e.preventDefault();const d=formData(e.currentTarget),p=workspace.programs.find(x=>x.id===d.programId);
+ if(!p){showToast("Primero registra o selecciona una programación anual.");return;}
+ workspace.units.push({...d,id:makeId(),programTitle:p.title});saveWorkspace();e.currentTarget.reset();renderWorkspace();showToast("Unidad vinculada a su programación anual.");
+});
+function registerImport(file,kind){
+ if(!file){showToast("Selecciona primero un archivo.");return;}
+ const record={id:makeId(),name:file.name,type:file.type||"formato no identificado",size:file.size,kind,registeredAt:new Date().toISOString()};
+ workspace.imports.push(record);saveWorkspace();
+ showToast("Archivo registrado como referencia. La extracción automática se habilitará con el backend.");
+}
+document.getElementById("programImportForm")?.addEventListener("submit",e=>{e.preventDefault();registerImport(document.getElementById("programFile").files[0],"programación");});
+document.getElementById("unitImportForm")?.addEventListener("submit",e=>{e.preventDefault();registerImport(document.getElementById("unitFile").files[0],"unidad");});
+const institutionForm=document.getElementById("institutionForm");
+if(institutionForm&&workspace.institution){Object.entries(workspace.institution).forEach(([k,v])=>{if(institutionForm.elements[k])institutionForm.elements[k].value=v;});}
+renderWorkspace();
