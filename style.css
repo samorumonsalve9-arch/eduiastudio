@@ -227,3 +227,5 @@ button{cursor:pointer}
 .detected-unit span{font-size:9px;color:#2c83a2;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .detected-unit strong{font-size:11px;color:#29445b}
 .detected-unit small{font-size:9px;color:#8a98a6}
+
+.record-item .secondary-button{flex-shrink:0;align-self:center;padding:8px 11px;font-size:10px}
