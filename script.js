@@ -320,10 +320,10 @@ async function handleDocumentImport(event,inputId,previewId,textId,kind){
 document.getElementById("programImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"programFile","programImportPreview","programExtractedText","programación"));
 document.getElementById("unitImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"unitFile","unitImportPreview","unitExtractedText","unidad"));
 function detectAnnualUnits(text){
- const lines=text.replace(/\\r/g,"").split(/\\n/).map(x=>x.trim()).filter(Boolean);
+ const lines=text.replace(/\r/g,"").split(/\n/).map(x=>x.trim()).filter(Boolean);
  const found=[],seen=new Set();
  const add=(title)=>{
-  title=title.replace(/^["“”'«»]+|["“”'«»]+$/g,"").replace(/^t[ií]tulo de la unidad\\s*:?/i,"").trim();
+  title=title.replace(/^["“”'«»]+|["“”'«»]+$/g,"").replace(/^t[ií]tulo de la unidad\s*:?/i,"").trim();
   if(title.length<12||title.length>240)return;
   const key=title.toLocaleLowerCase("es");
   if(!seen.has(key)){seen.add(key);found.push({title});}
@@ -331,10 +331,10 @@ function detectAnnualUnits(text){
  for(let i=0;i<lines.length;i++){
   const line=lines[i];
   if(/^[“"][^”"]{12,240}[”"]$/.test(line))add(line);
-  else if(/^unidad\\s*(?:n[°º.]?\\s*)?(?:0?[1-8]|[ivx]+)\\s*[:.-]?\\s*["“«]?(.{12,220})$/i.test(line)){
-   const m=line.match(/^unidad\\s*(?:n[°º.]?\\s*)?(?:0?[1-8]|[ivx]+)\\s*[:.-]?\\s*["“«]?(.{12,220})$/i);if(m)add(m[1]);
-  } else if(/^t[ií]tulo de la unidad\\s*:?\\s*(.{12,220})$/i.test(line)){
-   add(line.replace(/^t[ií]tulo de la unidad\\s*:?\\s*/i,""));
+  else if(/^unidad\s*(?:n[°º.]?\s*)?(?:0?[1-8]|[ivx]+)\s*[:.-]?\s*["“«]?(.{12,220})$/i.test(line)){
+   const m=line.match(/^unidad\s*(?:n[°º.]?\s*)?(?:0?[1-8]|[ivx]+)\s*[:.-]?\s*["“«]?(.{12,220})$/i);if(m)add(m[1]);
+  } else if(/^t[ií]tulo de la unidad\s*:?\s*(.{12,220})$/i.test(line)){
+   add(line.replace(/^t[ií]tulo de la unidad\s*:?\s*/i,""));
   }
   if(found.length===8)break;
  }
