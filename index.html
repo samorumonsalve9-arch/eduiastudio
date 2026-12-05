@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -141,9 +143,10 @@
             <div class="planning-columns">
               <form class="panel form-panel" id="programImportForm">
                 <div class="form-section-title"><span>03</span><div><h2>Importar programación</h2><p>Selecciona un documento curricular existente.</p></div></div>
-                <label>Archivo de programación<input type="file" name="file" id="programFile" accept=".docx,.pdf,.doc,.txt,.csv"></label>
-                <p class="field-hint">La selección del archivo queda preparada. La lectura estructurada de Word/PDF se habilitará con el servicio de procesamiento documental del backend. Por ahora puedes registrar los datos manualmente o guardar una referencia al archivo.</p>
-                <button class="primary-button" type="submit">Registrar documento seleccionado</button>
+                <label>Archivo de programación<input type="file" name="file" id="programFile" accept=".docx,.pdf,.txt"></label>
+                <p class="field-hint">EduIA extraerá texto del documento en tu navegador. Revisa el contenido y confirma qué datos pasan a la programación; la extracción no sustituye la validación docente.</p>
+                <button class="primary-button" type="submit">Leer y analizar documento</button>
+                <div class="import-preview hidden" id="programImportPreview"><strong>Texto extraído de la programación</strong><textarea id="programExtractedText" rows="10" placeholder="El texto extraído aparecerá aquí para revisión."></textarea><button type="button" class="secondary-button" id="applyProgramExtract">Usar información en el formulario de programación</button></div>
               </form>
               <form class="panel form-panel" id="programForm">
                 <div class="form-section-title"><span>04</span><div><h2>Crear programación anual</h2><p>Registra la estructura curricular del año.</p></div></div>
@@ -162,9 +165,10 @@
             <div class="planning-columns">
               <form class="panel form-panel" id="unitImportForm">
                 <div class="form-section-title"><span>05</span><div><h2>Importar unidad existente</h2><p>Registra una unidad que ya fue elaborada.</p></div></div>
-                <label>Documento de unidad<input type="file" name="file" id="unitFile" accept=".docx,.pdf,.doc,.txt"></label>
-                <p class="field-hint">En esta versión se registra el archivo y su referencia; la extracción automática de tablas, desempeños y cronogramas requiere el procesador documental.</p>
-                <button class="primary-button" type="submit">Registrar unidad importada</button>
+                <label>Documento de unidad<input type="file" name="file" id="unitFile" accept=".docx,.pdf,.txt"></label>
+                <p class="field-hint">Extrae texto de Word o PDF en este navegador. Revisa el resultado antes de trasladarlo a los campos de la unidad.</p>
+                <button class="primary-button" type="submit">Leer y analizar documento</button>
+                <div class="import-preview hidden" id="unitImportPreview"><strong>Texto extraído de la unidad</strong><textarea id="unitExtractedText" rows="10" placeholder="El texto extraído aparecerá aquí para revisión."></textarea><button type="button" class="secondary-button" id="applyUnitExtract">Usar información en el formulario de unidad</button></div>
               </form>
               <form class="panel form-panel" id="unitForm">
                 <div class="form-section-title"><span>06</span><div><h2>Crear unidad desde cero</h2><p>Vincúlala con una programación anual.</p></div></div>
