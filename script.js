@@ -336,30 +336,30 @@ document.getElementById("applyProgramExtract")?.addEventListener("click",()=>{
 function extractSection(lines,startPattern,stopPattern){
  const start=lines.findIndex(line=>startPattern.test(line));
  if(start<0)return "";
- const first=lines[start].replace(startPattern,"").replace(/^\\s*[:：-]\\s*/,"").trim();
+ const first=lines[start].replace(startPattern,"").replace(/^\s*[:：-]\s*/,"").trim();
  const collected=first?[first]:[];
  for(let i=start+1;i<lines.length;i++){
   if(stopPattern.test(lines[i]))break;
-  if(/^(?:manual|editorial|edici[oó]n|bibliograf[ií]a|referencias)\\b/i.test(lines[i]))break;
+  if(/^(?:manual|editorial|edici[oó]n|bibliograf[ií]a|referencias)\b/i.test(lines[i]))break;
   if(lines[i].length>2)collected.push(lines[i]);
  }
- return collected.join("\\n").trim();
+ return collected.join("\n").trim();
 }
 function compactExtractedLines(text){
- return text.split(/\\r?\\n/).map(x=>x.replace(/\\s+/g," ").trim()).filter(Boolean);
+ return text.split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
 }
 document.getElementById("applyUnitExtract")?.addEventListener("click",()=>{
  const text=document.getElementById("unitExtractedText").value, lines=compactExtractedLines(text), form=document.getElementById("unitForm");
  if(!text.trim()){showToast("Primero extrae el texto del documento.");return;}
- const heading=/^(?:datos generales|situaci[oó]n significativa|producto|evidencia|campo[s]? tem[aá]tico[s]?|desempeños?(?: precisados)?|competencias?(?: transversales)?|capacidades|evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n|enfoques transversales|bibliograf[ií]a|referencias|secuencia de sesiones)\\b/i;
+ const heading=/^(?:datos generales|situaci[oó]n significativa|producto|evidencia|campo[s]? tem[aá]tico[s]?|desempeños?(?: precisados)?|competencias?(?: transversales)?|capacidades|evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n|enfoques transversales|bibliograf[ií]a|referencias|secuencia de sesiones)\b/i;
  const title=lines.find(x=>/^unidad de aprendizaje/i.test(x))||"Unidad importada";
- const situation=extractSection(lines,/^situaci[oó]n significativa\\s*:?/i,heading);
- const product=extractSection(lines,/^(?:\\d+(?:\\.\\d+)*\\s*)?(?:producto|evidencia)(?: de aprendizaje)?\\s*:?/i,heading);
- const topics=extractSection(lines,/^(?:campo[s]? tem[aá]tico[s]?|contenidos?)\\s*:?/i,heading);
- const performances=extractSection(lines,/^desempeños?(?: precisados)?\\s*:?/i,heading);
- const assessment=extractSection(lines,/^(?:evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n)\\s*:?/i,heading);
- const durationLine=lines.find(x=>/\\b(?:duraci[oó]n|semanas)\\b/i.test(x))||"";
- const durationMatch=durationLine.match(/\\d+\\s*(?:semanas?|d[ií]as?)/i);
+ const situation=extractSection(lines,/^situaci[oó]n significativa\s*:?/i,heading);
+ const product=extractSection(lines,/^(?:\d+(?:\.\d+)*\s*)?(?:producto|evidencia)(?: de aprendizaje)?\s*:?/i,heading);
+ const topics=extractSection(lines,/^(?:campo[s]? tem[aá]tico[s]?|contenidos?)\s*:?/i,heading);
+ const performances=extractSection(lines,/^desempeños?(?: precisados)?\s*:?/i,heading);
+ const assessment=extractSection(lines,/^(?:evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n)\s*:?/i,heading);
+ const durationLine=lines.find(x=>/\b(?:duraci[oó]n|semanas)\b/i.test(x))||"";
+ const durationMatch=durationLine.match(/\d+\s*(?:semanas?|d[ií]as?)/i);
  if(!form.elements.title.value)form.elements.title.value=title;
  if(!form.elements.situation.value&&situation)form.elements.situation.value=situation;
  if(!form.elements.product.value&&product)form.elements.product.value=product;
