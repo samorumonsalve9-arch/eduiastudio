@@ -277,7 +277,11 @@ document.getElementById("unitList")?.addEventListener("click",e=>{
  const id=e.target.dataset.editUnit;if(!id)return;
  const unit=workspace.units.find(x=>x.id===id);if(!unit)return;
  const form=document.getElementById("unitForm");
- ["programId","title","situation","product","duration","topics","performances","assessment"].forEach(k=>{if(form.elements[k])form.elements[k].value=unit[k]||"";});
+ ["title","situation","product","duration","topics","performances","assessment"].forEach(k=>{if(form.elements[k])form.elements[k].value=unit[k]||"";});
+ const linkedProgramId=unit.programId||workspace.programs.find(p=>p.title===unit.programTitle)?.id||"";
+ form.elements.programId.value=linkedProgramId;
+ if(!form.elements.programId.value&&workspace.programs.length===1)form.elements.programId.value=workspace.programs[0].id;
+ if(form.elements.title){form.elements.title.scrollLeft=0;form.elements.title.setSelectionRange(0,0);}
  form.elements.editingUnitId.value=id;
  form.querySelector('button[type="submit"]').textContent="Actualizar ficha de unidad";
  document.querySelector('[data-plan-tab="units"]').click();
