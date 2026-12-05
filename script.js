@@ -73,9 +73,12 @@ document.getElementById("sessionForm").addEventListener("submit", event => {
   const durationText = data.duration || "90 minutos";
   const durationMatch = durationText.match(/(\\d+)/);
   const totalMinutes = Math.max(30, Math.min(360, durationMatch ? Number(durationMatch[1]) : 90));
-  const startMinutes = Math.max(5, Math.round(totalMinutes * 0.17));
-  const endMinutes = Math.max(5, Math.round(totalMinutes * 0.16));
+  const startMinutes = Math.round(totalMinutes * 0.17);
+  const endMinutes = Math.round(totalMinutes * 0.16);
   const developmentMinutes = totalMinutes - startMinutes - endMinutes;
+  const startA = Math.round(startMinutes * 0.33);
+  const startB = Math.round(startMinutes * 0.34);
+  const startC = startMinutes - startA - startB;
   const competence = data.competence || "Precisar la competencia del área según el CNEB.";
   const performance = data.performance || "Completar con el desempeño o aprendizaje específico correspondiente al grado.";
   const context = data.context || "Incorporar una situación cercana a la realidad del grupo.";
@@ -104,9 +107,9 @@ document.getElementById("sessionForm").addEventListener("submit", event => {
       <h3>III. Secuencia didáctica detallada</h3>
       <h4>INICIO · ${startMinutes} minutos</h4>
       <table class="output-table"><thead><tr><th>Tiempo</th><th>Actividades de aprendizaje</th><th>Acciones del docente</th><th>Acciones de los estudiantes</th></tr></thead><tbody>
-      <tr><td>5 min</td><td>Acogida y conexión con el tema: presentar una imagen, objeto, breve texto, pregunta o hecho relacionado con ${escapeHtml(data.topic)} y el contexto local.</td><td>Presenta el estímulo y plantea: ¿qué observan?, ¿qué saben?, ¿por qué puede ser importante?</td><td>Observan, expresan ideas iniciales y relacionan el tema con experiencias propias.</td></tr>
-      <tr><td>${Math.max(3,startMinutes-10)} min</td><td>Problematización y recuperación de saberes previos a partir de la situación significativa.</td><td>Formula preguntas abiertas, registra ideas y detecta concepciones o necesidades de apoyo.</td><td>Responden, formulan preguntas y contrastan sus ideas con las de sus compañeros.</td></tr>
-      <tr><td>5 min</td><td>Comunicación del propósito, evidencia y criterios de evaluación.</td><td>Explica qué aprenderán, para qué y cómo reconocerán un buen trabajo.</td><td>Revisan los criterios y plantean dudas antes de iniciar el reto.</td></tr>
+      <tr><td>${startA} min</td><td>Acogida y conexión con el tema: presentar una imagen, objeto, breve texto, pregunta o hecho relacionado con ${escapeHtml(data.topic)} y el contexto local.</td><td>Presenta el estímulo y plantea: ¿qué observan?, ¿qué saben?, ¿por qué puede ser importante?</td><td>Observan, expresan ideas iniciales y relacionan el tema con experiencias propias.</td></tr>
+      <tr><td>${startB} min</td><td>Problematización y recuperación de saberes previos a partir de la situación significativa.</td><td>Formula preguntas abiertas, registra ideas y detecta concepciones o necesidades de apoyo.</td><td>Responden, formulan preguntas y contrastan sus ideas con las de sus compañeros.</td></tr>
+      <tr><td>${startC} min</td><td>Comunicación del propósito, evidencia y criterios de evaluación.</td><td>Explica qué aprenderán, para qué y cómo reconocerán un buen trabajo.</td><td>Revisan los criterios y plantean dudas antes de iniciar el reto.</td></tr>
       </tbody></table>
       <h4>DESARROLLO · ${developmentMinutes} minutos</h4>
       <table class="output-table"><thead><tr><th>Tiempo</th><th>Actividad / tarea</th><th>Mediación docente</th><th>Producción del estudiante</th></tr></thead><tbody>
