@@ -216,3 +216,14 @@ button{cursor:pointer}
 .import-preview strong{font-size:12px;color:#244760}
 .import-preview textarea{width:100%;border:1px solid #dce5ec;border-radius:7px;padding:11px;font:11px/1.6 "DM Sans",sans-serif;color:#40566b;background:#fff;resize:vertical}
 .import-preview .secondary-button{justify-self:start}
+
+/* Detección de unidades desde programación anual */
+.detected-units{margin-top:14px;padding:15px;border:1px solid #d8e6ef;border-radius:10px;background:#f7fbfd}
+.detected-heading{display:flex;justify-content:space-between;align-items:center;color:#244760;font-size:12px}
+.detected-heading span{font-size:10px;font-weight:700;color:#167c72;background:#e4f4f0;padding:4px 8px;border-radius:20px}
+.detected-units>p{font-size:10px;color:#718496;margin:7px 0 10px}
+.detected-units-list{display:grid;gap:8px}
+.detected-unit{display:grid;gap:3px;padding:10px 12px;background:#fff;border:1px solid #e2eaf0;border-radius:8px}
+.detected-unit span{font-size:9px;color:#2c83a2;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.detected-unit strong{font-size:11px;color:#29445b}
+.detected-unit small{font-size:9px;color:#8a98a6}
