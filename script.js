@@ -70,64 +70,78 @@ function safeList(items) {
 document.getElementById("sessionForm").addEventListener("submit", event => {
   event.preventDefault();
   const data = formData(event.currentTarget);
-  const duration = data.duration || "Por definir";
+  const durationText = data.duration || "90 minutos";
+  const durationMatch = durationText.match(/(\\d+)/);
+  const totalMinutes = Math.max(30, Math.min(360, durationMatch ? Number(durationMatch[1]) : 90));
+  const startMinutes = Math.max(5, Math.round(totalMinutes * 0.17));
+  const endMinutes = Math.max(5, Math.round(totalMinutes * 0.16));
+  const developmentMinutes = totalMinutes - startMinutes - endMinutes;
   const competence = data.competence || "Precisar la competencia del área según el CNEB.";
   const performance = data.performance || "Completar con el desempeño o aprendizaje específico correspondiente al grado.";
   const context = data.context || "Incorporar una situación cercana a la realidad del grupo.";
-  const evidence = data.evidence || "Definir una actuación o producción observable que permita recoger información sobre el aprendizaje.";
-  const criteria = data.criteria || "Precisar criterios observables y coherentes con la competencia, el desempeño y la evidencia.";
-  const resources = data.resources || "Seleccionar recursos pertinentes y disponibles en la institución y comunidad.";
+  const evidence = data.evidence || "Definir una actuación o producción observable.";
+  const criteriaList = (data.criteria || "Comprende el reto y recupera información; desarrolla una respuesta usando estrategias del área; comunica y sustenta sus conclusiones").split(/[\\n;,]+/).map(x => x.trim()).filter(Boolean);
+  const resources = data.resources || "Pizarra, cuaderno, materiales del entorno y ficha de trabajo.";
   const approach = data.approach || "Seleccionar si corresponde, según el propósito y la situación.";
+  const rubricRows = criteriaList.map((criterion, index) => `<tr><td>${index + 1}. ${escapeHtml(criterion)}</td><td>Lo demuestra con autonomía, precisión y sustento; transfiere lo aprendido a una situación nueva.</td><td>Lo demuestra de acuerdo con lo esperado para el propósito de la sesión.</td><td>Lo demuestra parcialmente; necesita preguntas, pistas o apoyo para completar la tarea.</td><td>Requiere acompañamiento frecuente para iniciar y desarrollar la actuación.</td></tr>`).join("");
   showOutput("sessionOutput", `
-    <div class="generated-content">
-      <div class="eyebrow">BORRADOR EDITABLE · PLANIFICACIÓN POR COMPETENCIAS</div>
-      <h2>Sesión de aprendizaje</h2>
-      <div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · ${escapeHtml(duration)}</div>
-      <h3>1. Título de la sesión</h3><p>${escapeHtml(data.topic)}</p>
-      <h3>2. Contextualización territorial y sociocultural</h3>
-      <p><strong>Macroregión:</strong> ${escapeHtml(data.macroregion || "Por precisar")} · <strong>Departamento:</strong> ${escapeHtml(data.region || "Por precisar")} · <strong>Provincia / distrito:</strong> ${escapeHtml(data.locality || "Por precisar")} · <strong>Ámbito:</strong> ${escapeHtml(data.setting || "Por precisar")}</p>
+    <div class="generated-content session-print">
+      <div class="eyebrow">SESIÓN COMPLETA · BORRADOR EDITABLE</div>
+      <h2>Sesión de aprendizaje: ${escapeHtml(data.topic)}</h2>
+      <div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · ${totalMinutes} minutos</div>
+      <h3>I. Datos informativos</h3>
+      <p><strong>Área:</strong> ${escapeHtml(data.area)} · <strong>Grado:</strong> ${escapeHtml(data.grade)} · <strong>Duración:</strong> ${totalMinutes} minutos</p>
+      <p><strong>Contexto:</strong> ${escapeHtml(data.macroregion || "Por precisar")} · ${escapeHtml(data.region || "Departamento por precisar")} · ${escapeHtml(data.locality || "Localidad por precisar")} · ${escapeHtml(data.setting || "Ámbito por precisar")}</p>
       <p>${escapeHtml(context)}</p>
-      <h3>3. Propósito de aprendizaje</h3>
-      <p>Los estudiantes desarrollarán aprendizajes relacionados con ${escapeHtml(data.topic)}, movilizando la competencia indicada y demostrando sus avances mediante una evidencia que permita recoger información para retroalimentar el proceso.</p>
-      <h3>4. Aprendizajes que se movilizan</h3>
+      <h3>II. Propósito y organización del aprendizaje</h3>
+      <p><strong>Propósito:</strong> Los estudiantes ${escapeHtml(data.topic.toLowerCase())}, movilizando la competencia seleccionada y demostrando sus avances mediante ${escapeHtml(evidence.toLowerCase())}.</p>
       <p><strong>Competencia:</strong> ${escapeHtml(competence)}</p>
       <p><strong>Desempeño / aprendizaje específico:</strong> ${escapeHtml(performance)}</p>
-      <p><strong>Enfoque transversal o valor:</strong> ${escapeHtml(approach)}</p>
-      <h3>5. Criterios, evidencia y recursos</h3>
-      <p><strong>Criterios de evaluación:</strong> ${escapeHtml(criteria)}</p>
+      <p><strong>Enfoque transversal:</strong> ${escapeHtml(approach)}</p>
       <p><strong>Evidencia:</strong> ${escapeHtml(evidence)}</p>
-      <p><strong>Recursos y materiales:</strong> ${escapeHtml(resources)}</p>
-      <h3>6. Secuencia didáctica sugerida</h3>
-      <h4>Inicio</h4>
-      <ul>
-        <li>Presentar una situación o pregunta retadora vinculada con el contexto descrito.</li>
-        <li>Recoger saberes previos mediante preguntas, diálogo breve o una actividad diagnóstica.</li>
-        <li>Comunicar el propósito, la evidencia esperada y los criterios con lenguaje comprensible.</li>
-      </ul>
-      <h4>Desarrollo</h4>
-      <ul>
-        <li>Proponer una tarea central que movilice la competencia y permita abordar el desempeño señalado.</li>
-        <li>Organizar el trabajo individual o colaborativo y facilitar recursos adecuados al grupo.</li>
-        <li>Monitorear las actuaciones, formular preguntas que promuevan el razonamiento y recoger evidencias durante el proceso.</li>
-        <li>Brindar retroalimentación descriptiva y oportunidades para revisar o mejorar las producciones.</li>
-      </ul>
-      <h4>Cierre</h4>
-      <ul>
-        <li>Socializar algunas evidencias y contrastarlas con los criterios de evaluación.</li>
-        <li>Promover la metacognición: ¿qué aprendí?, ¿qué estrategia me ayudó?, ¿qué necesito mejorar?</li>
-        <li>Registrar avances y definir próximos pasos de aprendizaje.</li>
-      </ul>
-      <h3>7. Atención a la diversidad</h3>
-      <p>Prever distintas formas de participación y acceso a los recursos; ofrecer apoyos, andamiajes o alternativas de expresión según las características y necesidades identificadas en el grupo.</p>
-      <h3>8. Revisión docente antes de aplicar</h3>
-      <ul>
-        <li>Verificar que competencia, desempeño, propósito, criterios y evidencia estén alineados.</li>
-        <li>Precisar actividades específicas del área y tiempos para cada momento de la sesión.</li>
-        <li>Comprobar que el contexto descrito corresponda a la realidad de los estudiantes, sin estereotipos regionales.</li>
-      </ul>
-      <p><em>Este documento es una estructura inicial generada mediante plantillas locales; no es una respuesta de OpenAI o Gemini ni un formato oficial del MINEDU. Completa y valida desempeños, criterios, actividades y tiempos con el programa curricular y la planificación de tu institución.</em></p>
+      <p><strong>Criterios:</strong> ${criteriaList.map(escapeHtml).join("; ")}</p>
+      <p><strong>Recursos:</strong> ${escapeHtml(resources)}</p>
+      <h3>III. Secuencia didáctica detallada</h3>
+      <h4>INICIO · ${startMinutes} minutos</h4>
+      <table class="output-table"><thead><tr><th>Tiempo</th><th>Actividades de aprendizaje</th><th>Acciones del docente</th><th>Acciones de los estudiantes</th></tr></thead><tbody>
+      <tr><td>5 min</td><td>Acogida y conexión con el tema: presentar una imagen, objeto, breve texto, pregunta o hecho relacionado con ${escapeHtml(data.topic)} y el contexto local.</td><td>Presenta el estímulo y plantea: ¿qué observan?, ¿qué saben?, ¿por qué puede ser importante?</td><td>Observan, expresan ideas iniciales y relacionan el tema con experiencias propias.</td></tr>
+      <tr><td>${Math.max(3,startMinutes-10)} min</td><td>Problematización y recuperación de saberes previos a partir de la situación significativa.</td><td>Formula preguntas abiertas, registra ideas y detecta concepciones o necesidades de apoyo.</td><td>Responden, formulan preguntas y contrastan sus ideas con las de sus compañeros.</td></tr>
+      <tr><td>5 min</td><td>Comunicación del propósito, evidencia y criterios de evaluación.</td><td>Explica qué aprenderán, para qué y cómo reconocerán un buen trabajo.</td><td>Revisan los criterios y plantean dudas antes de iniciar el reto.</td></tr>
+      </tbody></table>
+      <h4>DESARROLLO · ${developmentMinutes} minutos</h4>
+      <table class="output-table"><thead><tr><th>Tiempo</th><th>Actividad / tarea</th><th>Mediación docente</th><th>Producción del estudiante</th></tr></thead><tbody>
+      <tr><td>${Math.round(developmentMinutes*0.2)} min</td><td><strong>Exploramos información:</strong> lectura, observación, escucha, exploración de datos o análisis de un ejemplo relacionado con ${escapeHtml(data.topic)}.</td><td>Entrega o presenta fuentes y materiales; orienta la búsqueda de información y verifica comprensión.</td><td>Identifican información relevante, registran datos y anotan preguntas.</td></tr>
+      <tr><td>${Math.round(developmentMinutes*0.45)} min</td><td><strong>Resolvemos el reto:</strong> desarrollan una tarea central vinculada con ${escapeHtml(data.topic)}. Aplican procedimientos, estrategias o recursos propios del área para elaborar ${escapeHtml(evidence.toLowerCase())}.</td><td>Modela cuando sea necesario, plantea preguntas de profundización, monitorea y brinda retroalimentación según los criterios.</td><td>Trabajan individualmente o en equipo, prueban estrategias, elaboran un primer producto y justifican sus decisiones.</td></tr>
+      <tr><td>${Math.round(developmentMinutes*0.2)} min</td><td><strong>Revisamos y mejoramos:</strong> contrastan su trabajo con los criterios y realizan ajustes.</td><td>Facilita coevaluación o revisión guiada; ofrece oportunidades para corregir y ampliar.</td><td>Revisan su producción, incorporan sugerencias y preparan la versión final.</td></tr>
+      <tr><td>${developmentMinutes-Math.round(developmentMinutes*0.2)-Math.round(developmentMinutes*0.45)-Math.round(developmentMinutes*0.2)} min</td><td><strong>Compartimos:</strong> presentan o explican sus hallazgos y conclusiones.</td><td>Organiza intervenciones breves y recoge evidencias del desempeño.</td><td>Comunican resultados y sustentan sus respuestas.</td></tr>
+      </tbody></table>
+      <h4>CIERRE · ${endMinutes} minutos</h4>
+      <table class="output-table"><thead><tr><th>Tiempo</th><th>Actividades</th><th>Preguntas de mediación y metacognición</th></tr></thead><tbody>
+      <tr><td>${Math.round(endMinutes*0.6)} min</td><td>Síntesis de aprendizajes y retroalimentación sobre las evidencias.</td><td>¿Qué aprendimos? ¿Qué evidencia muestra nuestro avance? ¿Qué debemos seguir mejorando?</td></tr>
+      <tr><td>${endMinutes-Math.round(endMinutes*0.6)} min</td><td>Autoevaluación y compromiso de mejora.</td><td>¿Qué estrategia me ayudó? ¿Dónde podría aplicar lo aprendido? ¿Cuál será mi siguiente paso?</td></tr>
+      </tbody></table>
+      <h3>IV. Instrumento de evaluación: rúbrica analítica</h3>
+      <p>Valorar las evidencias considerando los criterios acordados. Ajustar los descriptores al estándar y desempeño precisos del grado.</p>
+      <table class="output-table"><thead><tr><th>Criterios</th><th>Logro destacado</th><th>Logro esperado</th><th>En proceso</th><th>En inicio</th></tr></thead><tbody>${rubricRows}</tbody></table>
+      <h3>V. Ficha de trabajo para el estudiante</h3>
+      <p><strong>Área:</strong> ${escapeHtml(data.area)} · <strong>Grado:</strong> ${escapeHtml(data.grade)}</p>
+      <p><strong>Título:</strong> ${escapeHtml(data.topic)}</p>
+      <p><strong>Situación:</strong> ${escapeHtml(context)}</p>
+      <p><strong>Reto:</strong> ¿Cómo podemos comprender y responder a esta situación utilizando lo aprendido sobre ${escapeHtml(data.topic)}?</p>
+      <ol>
+        <li><strong>Activamos saberes previos.</strong> ¿Qué sabemos sobre el tema? Escribe dos ideas y una pregunta que tengas.<br><br>1. ___________________________________________________________<br>2. ___________________________________________________________<br>Mi pregunta: __________________________________________________</li>
+        <li><strong>Exploramos información.</strong> Registra tres datos, ideas o ejemplos importantes encontrados.<br><br>1. ___________________________________________________________<br>2. ___________________________________________________________<br>3. ___________________________________________________________</li>
+        <li><strong>Desarrollamos el reto.</strong> Explica o representa tu procedimiento, respuesta o propuesta. Incluye evidencias que la sustenten.<br><br>_____________________________________________________________<br>_____________________________________________________________<br>_____________________________________________________________</li>
+        <li><strong>Comunicamos nuestros resultados.</strong> Escribe tu conclusión y explica por qué responde al reto.<br><br>_____________________________________________________________<br>_____________________________________________________________</li>
+        <li><strong>Reflexionamos.</strong> ¿Qué aprendí?, ¿qué fue difícil?, ¿qué hice para superarlo?, ¿qué necesito mejorar?<br><br>_____________________________________________________________<br>_____________________________________________________________</li>
+      </ol>
+      <h3>VI. Atención a la diversidad</h3>
+      <p>Ofrecer consignas segmentadas, ejemplos, apoyos visuales, trabajo entre pares y distintas formas de comunicar el aprendizaje. Ajustar los apoyos a las necesidades reales identificadas en el aula.</p>
+      <h3>VII. Lista de verificación docente antes de aplicar</h3>
+      <ul><li>Competencia, desempeño, propósito, criterios y evidencia están alineados.</li><li>Las tareas corresponden al área curricular y al grado.</li><li>Los tiempos suman ${totalMinutes} minutos y son viables para el grupo.</li><li>La ficha y los recursos son accesibles para todos los estudiantes.</li><li>La contextualización refleja la realidad concreta de la comunidad, sin estereotipos.</li></ul>
+      <p><em>Nota: esta versión es un borrador estructurado mediante plantillas locales. No es una respuesta generada por OpenAI/Gemini ni un formato oficial del MINEDU. La ficha y los descriptores son modelos iniciales: el docente debe adecuarlos al contenido, competencia, estándar, desempeño y características del grupo antes de aplicarlos.</em></p>
     </div>
-    <div class="output-actions"><button type="button" data-copy>Copiar borrador</button><button type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>`);
+    <div class="output-actions"><button type="button" data-copy>Copiar sesión completa</button><button type="button" onclick="window.print()">Imprimir sesión completa / guardar PDF</button></div>`);
   addCopyButton(document.getElementById("sessionOutput"));
 });
 
