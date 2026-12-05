@@ -240,7 +240,7 @@ function renderWorkspace(){
  el("statUnits").textContent=workspace.units.length;
  el("teacherList").innerHTML=workspace.teachers.length?'<div class="record-list">'+workspace.teachers.map(t=>'<div class="record-item"><div><strong>'+escapeHtml(t.name)+'</strong><small>'+escapeHtml(t.area)+' · '+escapeHtml(t.grade||"Grado no indicado")+' · Secciones: '+escapeHtml(t.sections||"No indicadas")+'</small></div><button class="record-remove" data-remove-teacher="'+t.id+'">Quitar</button></div>').join("")+'</div>':'<div class="empty-state">Aún no hay docentes registrados.</div>';
  el("programList").innerHTML=workspace.programs.length?'<div class="record-list">'+workspace.programs.map(p=>'<div class="record-item"><div><strong>'+escapeHtml(p.title)+'</strong><small>'+escapeHtml(p.area)+' · '+escapeHtml(p.grade)+' · '+escapeHtml(p.year)+' · '+escapeHtml(p.teacher||"Sin responsable asignado")+'</small></div><span class="record-tag">Programación</span></div>').join("")+'</div>':'<div class="empty-state">Aún no hay programaciones registradas.</div>';
- el("unitList").innerHTML=workspace.units.length?'<div class="record-list">'+workspace.units.map(u=>'<div class="record-item"><div><strong>'+escapeHtml(u.title)+'</strong><small>'+escapeHtml(u.programTitle)+' · '+escapeHtml(u.product||"Producto por definir")+' · '+escapeHtml(u.duration||"Duración por definir")+'</small></div><span class="record-tag">Unidad</span></div>').join("")+'</div>':'<div class="empty-state">Aún no hay unidades registradas.</div>';
+ el("unitList").innerHTML=workspace.units.length?'<div class="record-list">'+workspace.units.map(u=>'<div class="record-item"><div><strong>'+escapeHtml(u.title)+'</strong><small>'+escapeHtml(u.programTitle)+' · '+escapeHtml(u.product||"Producto por definir")+' · '+escapeHtml(u.duration||"Duración por definir")+' · '+escapeHtml(u.status||"Ficha registrada")+'</small></div><button type="button" class="secondary-button" data-edit-unit="'+u.id+'">Completar ficha</button></div>').join("")+'</div>':'<div class="empty-state">Aún no hay unidades registradas.</div>';
  const teacherSelect=el("programTeacher"), currentTeacher=teacherSelect.value;
  teacherSelect.innerHTML='<option value="">Seleccionar docente (opcional)</option>'+workspace.teachers.map(t=>'<option>'+escapeHtml(t.name)+'</option>').join("");
  if(currentTeacher)teacherSelect.value=currentTeacher;
@@ -273,10 +273,23 @@ document.getElementById("programForm")?.addEventListener("submit",e=>{
  const panel=document.getElementById("detectedUnitsPanel");if(panel)panel.classList.add("hidden");
  showToast("Programación guardada y "+detected.length+" fichas de unidad creadas para completar.");
 });
+document.getElementById("unitList")?.addEventListener("click",e=>{
+ const id=e.target.dataset.editUnit;if(!id)return;
+ const unit=workspace.units.find(x=>x.id===id);if(!unit)return;
+ const form=document.getElementById("unitForm");
+ ["programId","title","situation","product","duration","topics","performances","assessment"].forEach(k=>{if(form.elements[k])form.elements[k].value=unit[k]||"";});
+ form.elements.editingUnitId.value=id;
+ form.querySelector('button[type="submit"]').textContent="Actualizar ficha de unidad";
+ document.querySelector('[data-plan-tab="units"]').click();
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+});
 document.getElementById("unitForm")?.addEventListener("submit",e=>{
  e.preventDefault();const d=formData(e.currentTarget),p=workspace.programs.find(x=>x.id===d.programId);
  if(!p){showToast("Primero registra o selecciona una programación anual.");return;}
- workspace.units.push({...d,id:makeId(),programTitle:p.title});saveWorkspace();e.currentTarget.reset();renderWorkspace();showToast("Unidad vinculada a su programación anual.");
+ const editingId=d.editingUnitId;delete d.editingUnitId;
+ if(editingId){const index=workspace.units.findIndex(x=>x.id===editingId);if(index>=0)workspace.units[index]={...workspace.units[index],...d,programTitle:p.title,status:"Ficha completada"};}
+ else workspace.units.push({...d,id:makeId(),programTitle:p.title,status:"Ficha registrada"});
+ saveWorkspace();e.currentTarget.reset();e.currentTarget.querySelector('button[type="submit"]').textContent="Guardar unidad de aprendizaje";renderWorkspace();showToast(editingId?"Ficha de unidad actualizada.":"Unidad vinculada a su programación anual.");
 });
 
 async function extractDocumentText(file){
