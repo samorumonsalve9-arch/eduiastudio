@@ -312,41 +312,33 @@ async function handleDocumentImport(event,inputId,previewId,textId,kind){
 document.getElementById("programImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"programFile","programImportPreview","programExtractedText","programación"));
 document.getElementById("unitImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"unitFile","unitImportPreview","unitExtractedText","unidad"));
 function inferDocumentFields(text){
- const normalized=text.replace(/\\r/g,"").replace(/[ \\t]+/g," ").replace(/\\n{3,}/g,"\\n\\n");
- const lines=normalized.split(/\\n/).map(x=>x.trim()).filter(Boolean);
+ const normalized=text.replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n");
+ const lines=normalized.split(/\n/).map(x=>x.trim()).filter(Boolean);
  const valueAfter=(patterns)=>{
   for(const pattern of patterns){
    const match=normalized.match(pattern);
-   if(match&&match[1])return match[1].replace(/\\s+/g," ").trim().slice(0,220);
+   if(match&&match[1])return match[1].replace(/\s+/g," ").trim().slice(0,220);
   }
   return "";
  };
- const section=(start,stop)=>{
-  const startIndex=lines.findIndex(x=>start.test(x));
-  if(startIndex<0)return "";
-  const collected=[];
-  const first=lines[startIndex].replace(start,"").replace(/^\\s*[:：-]\\s*/,"").trim();
-  if(first)collected.push(first);
-  for(let i=startIndex+1;i<lines.length;i++){
-   if(stop.test(lines[i]))break;
-   if(lines[i].length>2)collected.push(lines[i]);
-   if(collected.join(" ").length>6500)break;
-  }
-  return collected.join("\\n").trim();
- };
- const headings=/^(?:datos generales|fundamentaci[oó]n|prop[oó]sitos? de aprendizaje|organizaci[oó]n de las unidades|organizaci[oó]n del tiempo|calendarizaci[oó]n|competencias transversales|competencias|capacidades|desempeños?|enfoques transversales|evaluaci[oó]n|bibliograf[ií]a|referencias|materiales y recursos)\\b/i;
- const area=valueAfter([/(?:área curricular|área|area)\\s*[:：-]\\s*([^\\n]+)/i]);
- const grade=valueAfter([/(?:nivel y grado|grado y secci[oó]n|grado)\\s*[:：-]\\s*([^\\n]+)/i]);
- const cycle=valueAfter([/ciclo\\s*[:：-]\\s*([^\\n]+)/i]);
- const year=valueAfter([/(?:año lectivo|año escolar|año académico|año)\\s*[:：-]\\s*((?:19|20)\\d{2})/i,/\\b((?:19|20)\\d{2})\\b/]);
- const competencyBlock=section(/^(?:competencias(?: del área)?|competencias y capacidades)\\s*:?$/i,/^(?:competencias transversales|enfoques transversales|desempeños|organización de las unidades|calendarización|evaluación|bibliografía)\\b/i);
- const performanceBlock=section(/^desempeños?(?: precisados)?\\s*:?$/i,/^(?:competencias transversales|enfoques transversales|organización de las unidades|calendarización|evaluación|bibliografía)\\b/i);
- const calendarBlock=section(/^(?:organización de las unidades|organización del tiempo|calendarización|calendarizacion)\\s*:?$/i,/^(?:enfoques transversales|evaluación|orientaciones|bibliografía|referencias)\\b/i);
+ const area=valueAfter([/(?:1\.2\.\s*)?área\s*[:：-]\s*([^\n.]+)/i]);
+ const grade=valueAfter([/nivel\s*\/\s*grado\s*\/\s*sección\s*[:：-]\s*([^\n]+)/i,/grado\s*[:：-]\s*([^\n]+)/i]);
+ const cycle=valueAfter([/ciclo\s*[:：-]\s*([^\n]+)/i]);
+ const year=valueAfter([/programación curricular anual\s*((?:19|20)\d{2})/i,/IQUITOS\s*[-–]\s*PERÚ\s*((?:19|20)\d{2})/i,/año académico\s*[:：-]?\s*((?:19|20)\d{2})/i]);
+ const competencies=lines.filter(x=>/^RESUELVE PROBLEMAS DE (?:CANTIDAD|REGULARIDAD|FORMA|GESTI)/i.test(x));
+ const transversal=lines.filter(x=>/^Se desenvuelve en entornos virtuales|^Gestiona su aprendizaje de manera autónoma/i.test(x));
+ const competencyBlock=[...competencies,...transversal].join("\n");
+ const calendarStart=lines.findIndex(x=>/^CALENDARIZACIÓN\s*:?$/i.test(x));
+ const organizationStart=lines.findIndex(x=>/^3\.4\s+ORGANIZACIÓN DE LOS APRENDIZAJES/i.test(x));
+ let calendar=calendarStart>=0?lines.slice(calendarStart+1,organizationStart>calendarStart?organizationStart:Math.min(lines.length,calendarStart+130)).join("\n"):"";
+ const unitTitles=[];
+ for(let i=0;i<lines.length;i++){
+  if(/^“.*”$/.test(lines[i])&&unitTitles.length<8)unitTitles.push(lines[i]);
+ }
+ if(unitTitles.length)calendar+="\n\nUNIDADES IDENTIFICADAS:\n"+unitTitles.map((x,i)=>"Unidad "+(i+1)+": "+x).join("\n");
  return {
-  title:lines.find(x=>/programaci[oó]n curricular anual|programaci[oó]n anual/i.test(x))||"",
-  area,grade,cycle,year,
-  competencies:competencyBlock||performanceBlock,
-  calendar:calendarBlock
+  title:"Programación Curricular Anual "+(year||"")+" – "+(area||"Área por verificar")+" – "+(grade||"grado por verificar"),
+  area,grade,cycle,year,competencies:competencyBlock,calendar
  };
 }
 document.getElementById("applyProgramExtract")?.addEventListener("click",()=>{
@@ -356,9 +348,7 @@ document.getElementById("applyProgramExtract")?.addEventListener("click",()=>{
  for(const [key,value] of Object.entries(d)){
   if(value&&form.elements[key]){form.elements[key].value=value;applied.push(key);}
  }
- if(!form.elements.title.value)form.elements.title.value="Programación anual importada";
- if(!form.elements.year.value)form.elements.year.value=d.year||"";
- showToast(applied.length+" campos sugeridos. Verifica especialmente área, grado, año y organización de unidades.");
+ showToast(applied.length+" campos sugeridos. Comprueba los datos y la calendarización antes de guardar.");
  document.querySelector('[data-plan-tab="programs"]').click();
 });
 function extractSection(lines,startPattern,stopPattern){
