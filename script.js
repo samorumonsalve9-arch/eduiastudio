@@ -5,7 +5,8 @@ const views = {
   rubrics: "Rúbricas de evaluación",
   activities: "Actividades educativas",
   ptc: "Pauta de Trabajo Común",
-  library: "Biblioteca pedagógica"
+  library: "Biblioteca pedagógica",
+  settings: "Configuración de IA"
 };
 
 function showView(name) {
@@ -98,7 +99,10 @@ document.getElementById("rubricForm").addEventListener("submit", event => {
   event.preventDefault();
   const data = formData(event.currentTarget);
   const criteria = data.criteria.split("\n").map(x => x.trim()).filter(Boolean);
-  const rows = criteria.map((criterion,index) => `<tr><td>${index+1}. ${escapeHtml(criterion)}</td><td>Describe con precisión el desempeño esperado y lo realiza de manera autónoma.</td><td>Alcanza lo esperado en los aspectos principales.</td><td>Muestra avances, pero requiere acompañamiento en algunos aspectos.</td><td>Requiere apoyo frecuente para desarrollar el criterio.</td></tr>`).join("");
+  const rows = criteria.map((criterion,index) => {
+    const item = escapeHtml(criterion);
+    return `<tr><td>${index+1}. ${item}</td><td>Supera lo esperado en «${item}»: actúa con precisión y autonomía, y sustenta sus decisiones con evidencias.</td><td>Cumple «${item}» de manera adecuada y comunica sus decisiones con claridad.</td><td>Avanza en «${item}», aunque presenta algunas inconsistencias y necesita retroalimentación para mejorar.</td><td>Aún no evidencia «${item}» de forma suficiente; requiere orientación y apoyo frecuente.</td></tr>`;
+  }).join("");
   showOutput("rubricOutput", `
     <div class="generated-content">
       <div class="eyebrow">BORRADOR EDITABLE · EVALUACIÓN</div>
@@ -136,5 +140,29 @@ document.getElementById("activityForm").addEventListener("submit", event => {
     <div class="output-actions"><button type="button" data-copy>Copiar actividad</button><button type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>`);
   addCopyButton(document.getElementById("activityOutput"));
 });
+
+
+// Preferencia de proveedor IA (preparación; aún sin conexión API).
+const providerStatus = document.getElementById("providerStatus");
+const providerButtons = document.querySelectorAll("[data-provider]");
+function setProvider(provider) {
+  const names = {openai:"OpenAI", gemini:"Google Gemini"};
+  if (!names[provider]) return;
+  try { localStorage.setItem("eduia-provider", provider); } catch {}
+  providerButtons.forEach(button => {
+    const selected = button.dataset.provider === provider;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    const label = button.querySelector(".provider-choice");
+    if (label) label.textContent = selected ? "Proveedor seleccionado" : "Seleccionar proveedor";
+  });
+  if (providerStatus) {
+    providerStatus.innerHTML = "<strong>Preferencia guardada: " + names[provider] + ".</strong><span>La conexión con la API todavía no está activada. Los generadores continúan utilizando sus plantillas locales.</span>";
+  }
+}
+let savedProvider = "openai";
+try { savedProvider = localStorage.getItem("eduia-provider") || "openai"; } catch {}
+setProvider(savedProvider);
+providerButtons.forEach(button => button.addEventListener("click", () => setProvider(button.dataset.provider)));
 
 console.log("EduIA Studio: interfaz y módulos iniciales listos.");
