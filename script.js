@@ -231,7 +231,30 @@ function loadWorkspace(){
 let workspace=loadWorkspace();
 function saveWorkspace(){try{localStorage.setItem(EDU_STORE_KEY,JSON.stringify(workspace));}catch{showToast("No se pudo guardar. Revisa el espacio disponible del navegador.");}}
 function makeId(){return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function normalizeProgramKey(value){return String(value||"").toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+function deduplicatePrograms(){
+ const kept=[],byKey=new Map(),idMap=new Map();
+ workspace.programs.forEach(program=>{
+  const key=[program.year,program.area,program.grade,program.title].map(normalizeProgramKey).join("|");
+  const prior=byKey.get(key);
+  if(!prior){byKey.set(key,program);kept.push(program);return;}
+  idMap.set(program.id,prior.id);
+  ["teacher","cycle","competencies","calendar","sourceText","detectedUnits"].forEach(field=>{
+   const value=program[field];
+   if(value&&(!prior[field]||String(value).length>String(prior[field]).length))prior[field]=value;
+  });
+ });
+ if(idMap.size){
+  workspace.units.forEach(unit=>{
+   const newId=idMap.get(unit.programId);
+   if(newId){unit.programId=newId;const p=kept.find(x=>x.id===newId);if(p)unit.programTitle=p.title;}
+  });
+  workspace.programs=kept;
+  saveWorkspace();
+ }
+}
 function renderWorkspace(){
+ deduplicatePrograms();
  const el=id=>document.getElementById(id);
  if(!el("teacherList"))return;
  el("statInstitution").textContent=workspace.institution?.name||"Sin configurar";
