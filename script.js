@@ -263,7 +263,15 @@ document.getElementById("teacherList")?.addEventListener("click",e=>{
  workspace.teachers=workspace.teachers.filter(t=>t.id!==id);saveWorkspace();renderWorkspace();
 });
 document.getElementById("programForm")?.addEventListener("submit",e=>{
- e.preventDefault();const d=formData(e.currentTarget);workspace.programs.push({...d,id:makeId()});saveWorkspace();e.currentTarget.reset();renderWorkspace();showToast("Programación anual registrada.");
+ e.preventDefault();const d=formData(e.currentTarget),id=makeId();
+ const detected=window.eduiaDetectedUnits||[];
+ const program={...d,id,detectedUnits:detected.map(x=>x.title)};
+ workspace.programs.push(program);
+ detected.forEach(item=>workspace.units.push({id:makeId(),programId:id,programTitle:program.title,title:item.title,situation:"",product:"",duration:"",topics:"",performances:"",assessment:"",status:"Ficha pendiente de completar",source:"Título detectado en programación"}));
+ window.eduiaDetectedUnits=[];
+ saveWorkspace();e.currentTarget.reset();renderWorkspace();
+ const panel=document.getElementById("detectedUnitsPanel");if(panel)panel.classList.add("hidden");
+ showToast("Programación guardada y "+detected.length+" fichas de unidad creadas para completar.");
 });
 document.getElementById("unitForm")?.addEventListener("submit",e=>{
  e.preventDefault();const d=formData(e.currentTarget),p=workspace.programs.find(x=>x.id===d.programId);
@@ -311,6 +319,34 @@ async function handleDocumentImport(event,inputId,previewId,textId,kind){
 }
 document.getElementById("programImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"programFile","programImportPreview","programExtractedText","programación"));
 document.getElementById("unitImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"unitFile","unitImportPreview","unitExtractedText","unidad"));
+function detectAnnualUnits(text){
+ const lines=text.replace(/\\r/g,"").split(/\\n/).map(x=>x.trim()).filter(Boolean);
+ const found=[],seen=new Set();
+ const add=(title)=>{
+  title=title.replace(/^["“”'«»]+|["“”'«»]+$/g,"").replace(/^t[ií]tulo de la unidad\\s*:?/i,"").trim();
+  if(title.length<12||title.length>240)return;
+  const key=title.toLocaleLowerCase("es");
+  if(!seen.has(key)){seen.add(key);found.push({title});}
+ };
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  if(/^[“"][^”"]{12,240}[”"]$/.test(line))add(line);
+  else if(/^unidad\\s*(?:n[°º.]?\\s*)?(?:0?[1-8]|[ivx]+)\\s*[:.-]?\\s*["“«]?(.{12,220})$/i.test(line)){
+   const m=line.match(/^unidad\\s*(?:n[°º.]?\\s*)?(?:0?[1-8]|[ivx]+)\\s*[:.-]?\\s*["“«]?(.{12,220})$/i);if(m)add(m[1]);
+  } else if(/^t[ií]tulo de la unidad\\s*:?\\s*(.{12,220})$/i.test(line)){
+   add(line.replace(/^t[ií]tulo de la unidad\\s*:?\\s*/i,""));
+  }
+  if(found.length===8)break;
+ }
+ return found;
+}
+function renderDetectedUnits(units){
+ const panel=document.getElementById("detectedUnitsPanel"),list=document.getElementById("detectedUnitsList"),count=document.getElementById("detectedUnitsCount");
+ if(!panel||!list)return;
+ window.eduiaDetectedUnits=units;
+ panel.classList.remove("hidden");count.textContent=units.length+" detectadas";
+ list.innerHTML=units.length?units.map((u,i)=>'<div class="detected-unit"><span>Unidad '+(i+1)+'</span><strong>'+escapeHtml(u.title)+'</strong><small>Ficha curricular pendiente de completar</small></div>').join(""):'<div class="empty-state">No se identificaron títulos de unidades con suficiente claridad. No se crearán títulos inventados; puedes completar la calendarización manualmente.</div>';
+}
 function inferDocumentFields(text){
  const normalized=text.replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n");
  const lines=normalized.split(/\n/).map(x=>x.trim()).filter(Boolean);
@@ -345,10 +381,9 @@ document.getElementById("applyProgramExtract")?.addEventListener("click",()=>{
  const text=document.getElementById("programExtractedText").value,d=inferDocumentFields(text),form=document.getElementById("programForm");
  if(!text.trim()){showToast("Primero extrae el texto del documento.");return;}
  const applied=[];
- for(const [key,value] of Object.entries(d)){
-  if(value&&form.elements[key]){form.elements[key].value=value;applied.push(key);}
- }
- showToast(applied.length+" campos sugeridos. Comprueba los datos y la calendarización antes de guardar.");
+ for(const [key,value] of Object.entries(d)){if(value&&form.elements[key]){form.elements[key].value=value;applied.push(key);}}
+ const units=detectAnnualUnits(text);renderDetectedUnits(units);
+ showToast(applied.length+" campos sugeridos y "+units.length+" títulos de unidad detectados. Revisa antes de guardar.");
  document.querySelector('[data-plan-tab="programs"]').click();
 });
 function extractSection(lines,startPattern,stopPattern){
