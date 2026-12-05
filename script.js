@@ -270,14 +270,83 @@ document.getElementById("unitForm")?.addEventListener("submit",e=>{
  if(!p){showToast("Primero registra o selecciona una programación anual.");return;}
  workspace.units.push({...d,id:makeId(),programTitle:p.title});saveWorkspace();e.currentTarget.reset();renderWorkspace();showToast("Unidad vinculada a su programación anual.");
 });
-function registerImport(file,kind){
- if(!file){showToast("Selecciona primero un archivo.");return;}
- const record={id:makeId(),name:file.name,type:file.type||"formato no identificado",size:file.size,kind,registeredAt:new Date().toISOString()};
- workspace.imports.push(record);saveWorkspace();
- showToast("Archivo registrado como referencia. La extracción automática se habilitará con el backend.");
+
+async function extractDocumentText(file){
+ const ext=file.name.toLowerCase().split(".").pop();
+ if(ext==="txt")return await file.text();
+ if(ext==="docx"){
+  if(!window.mammoth)throw new Error("No se pudo cargar el lector de Word. Comprueba tu conexión y vuelve a intentar.");
+  const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+  return result.value||"";
+ }
+ if(ext==="pdf"){
+  if(!window.pdfjsLib)throw new Error("No se pudo cargar el lector PDF. Comprueba tu conexión y vuelve a intentar.");
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n), content=await page.getTextContent();
+   pages.push(content.items.map(item=>item.str).join(" "));
+  }
+  return pages.join("\\n\\n");
+ }
+ throw new Error("Formato no compatible. Utiliza DOCX, PDF o TXT.");
 }
-document.getElementById("programImportForm")?.addEventListener("submit",e=>{e.preventDefault();registerImport(document.getElementById("programFile").files[0],"programación");});
-document.getElementById("unitImportForm")?.addEventListener("submit",e=>{e.preventDefault();registerImport(document.getElementById("unitFile").files[0],"unidad");});
+function rememberImport(file,kind,text){
+ workspace.imports.push({id:makeId(),name:file.name,type:file.type||"formato no identificado",size:file.size,kind,registeredAt:new Date().toISOString(),characters:text.length});
+ saveWorkspace();
+}
+async function handleDocumentImport(event,inputId,previewId,textId,kind){
+ event.preventDefault();
+ const file=document.getElementById(inputId).files[0];
+ if(!file){showToast("Selecciona primero un archivo.");return;}
+ const preview=document.getElementById(previewId), area=document.getElementById(textId);
+ area.value="Leyendo documento…";preview.classList.remove("hidden");
+ try{
+  const text=await extractDocumentText(file);
+  if(!text.trim())throw new Error("No se encontró texto seleccionable. Si es un PDF escaneado, necesitará OCR.");
+  area.value=text;rememberImport(file,kind,text);
+  showToast("Documento leído. Revisa el texto extraído antes de incorporarlo.");
+ }catch(error){area.value="";showToast(error.message||"No se pudo leer el documento.");}
+}
+document.getElementById("programImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"programFile","programImportPreview","programExtractedText","programación"));
+document.getElementById("unitImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"unitFile","unitImportPreview","unitExtractedText","unidad"));
+function inferDocumentFields(text){
+ const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ const find=(patterns)=>{const line=lines.find(x=>patterns.some(p=>p.test(x)));return line?line.replace(/^[^:]{2,60}:\\s*/,"").trim():"";};
+ return {
+  title:lines.find(x=>/programaci[oó]n anual|unidad de aprendizaje/i.test(x))||"",
+  area:find([/^[áa]rea curricular/i,/^área/i,/^area/i]),
+  grade:find([/^grado/i,/^nivel y grado/i,/^grado y secci[oó]n/i]),
+  cycle:find([/^ciclo/i]),
+  year:find([/^año lectivo/i,/^año escolar/i,/^año acad[eé]mico/i,/^periodo/i]),
+  competencies:lines.filter(x=>/competencia|capacidades|desempeño/i.test(x)).slice(0,35).join("\\n"),
+  calendar:lines.filter(x=>/unidad|bimestre|trimestre|periodo|semanas|fecha/i.test(x)).slice(0,45).join("\\n")
+ };
+}
+document.getElementById("applyProgramExtract")?.addEventListener("click",()=>{
+ const text=document.getElementById("programExtractedText").value, d=inferDocumentFields(text), form=document.getElementById("programForm");
+ if(!text.trim()){showToast("Primero extrae el texto del documento.");return;}
+ for(const [key,value] of Object.entries(d)){if(value&&form.elements[key]&&!form.elements[key].value)form.elements[key].value=value;}
+ if(!form.elements.title.value)form.elements.title.value="Programación anual importada";
+ if(!form.elements.year.value||!/^20\\d{2}$/.test(form.elements.year.value))form.elements.year.value=new Date().getFullYear();
+ showToast("Datos sugeridos trasladados. Verifica y completa los campos antes de guardar.");
+ document.querySelector('[data-plan-tab="programs"]').click();
+});
+document.getElementById("applyUnitExtract")?.addEventListener("click",()=>{
+ const text=document.getElementById("unitExtractedText").value, lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean), form=document.getElementById("unitForm");
+ if(!text.trim()){showToast("Primero extrae el texto del documento.");return;}
+ const title=lines.find(x=>/unidad de aprendizaje|unidad [0-9ivx]+|situaci[oó]n significativa/i.test(x))||"Unidad importada";
+ if(!form.elements.title.value)form.elements.title.value=title;
+ if(!form.elements.situation.value)form.elements.situation.value=lines.filter(x=>/situaci[oó]n significativa|reto|desaf[ií]o/i.test(x)).join("\\n");
+ if(!form.elements.product.value)form.elements.product.value=lines.find(x=>/producto|evidencia/i.test(x))||"";
+ if(!form.elements.topics.value)form.elements.topics.value=lines.filter(x=>/campo tem[aá]tico|contenido|tema/i.test(x)).join("\\n");
+ if(!form.elements.performances.value)form.elements.performances.value=lines.filter(x=>/desempeño/i.test(x)).join("\\n");
+ if(!form.elements.assessment.value)form.elements.assessment.value=lines.filter(x=>/criterio|instrumento|evaluaci[oó]n/i.test(x)).join("\\n");
+ document.querySelector('[data-plan-tab="units"]').click();
+ showToast("Datos sugeridos trasladados. Verifica el vínculo y completa la unidad.");
+});
+
 const institutionForm=document.getElementById("institutionForm");
 if(institutionForm&&workspace.institution){Object.entries(workspace.institution).forEach(([k,v])=>{if(institutionForm.elements[k])institutionForm.elements[k].value=v;});}
 renderWorkspace();
