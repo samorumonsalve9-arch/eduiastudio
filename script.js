@@ -363,7 +363,11 @@ function extractAnnualUnitDetails(text,units){
    for(let k=idx+1;k<block.length;k++){if(heading.test(block[k]))break;if(/^unidad\s*(?:n[°º.]?\s*)?(?:0?[1-8]|[ivx]+)/i.test(block[k]))break;if(block[k].length>2)out.push(block[k]);if(clean(out).length>5000)break;}
    return clean(out);
   };
-  const situation=[section(/^(?:situaci[oó]n significativa|contexto significativo)\s*:?/i),section(/^(?:reto|desaf[ií]o|preguntas? retadoras?)\s*:?/i)].filter(Boolean).join("\n\n");
+  let situation=[section(/^(?:situaci[oó]n significativa|contexto significativo)\s*:?/i),section(/^(?:reto|desaf[ií]o|preguntas? retadoras?)\s*:?/i)].filter(Boolean).join("\n\n");
+  if(!situation&&block.length>1){
+   const firstDescriptive=block.slice(1).filter(line=>line.length>55&&!heading.test(line)&&!/^unidad\s*(?:n[°º.]?\s*)?(?:0?[1-8]|[ivx]+)/i.test(line)&&!/^(?:i|ii|iii|iv)\s*bimestre/i.test(line));
+   if(firstDescriptive.length)situation=firstDescriptive.slice(0,5).join("\n");
+  }
   const product=section(/^(?:producto(?:s)?|evidencia(?:s)?)\s*:?/i);
   const topics=section(/^(?:campo[s]? tem[aá]tico[s]?)\s*:?/i);
   const performances=section(/^desempeños?(?: precisados)?\s*:?/i);
