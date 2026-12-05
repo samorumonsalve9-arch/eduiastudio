@@ -380,6 +380,13 @@ function detectAnnualUnits(text){
  }
  return extractAnnualUnitDetails(text,found);
 }
+function renderDetectedUnits(units){
+ const panel=document.getElementById("detectedUnitsPanel"),list=document.getElementById("detectedUnitsList"),count=document.getElementById("detectedUnitsCount");
+ if(!panel||!list)return;
+ window.eduiaDetectedUnits=units;
+ panel.classList.remove("hidden");count.textContent=units.length+" detectadas";
+ list.innerHTML=units.length?units.map((u,i)=>'<div class="detected-unit"><span>Unidad '+(i+1)+'</span><strong>'+escapeHtml(u.title)+'</strong><small>'+u.extractedFields+' secciones recuperadas · '+(u.extractedFields?'Revisar contenido importado':'Ficha curricular pendiente de completar')+'</small></div>').join(""):'<div class="empty-state">No se identificaron títulos de unidades con suficiente claridad. No se crearán títulos inventados; puedes completar la calendarización manualmente.</div>';
+}
 function inferDocumentFields(text){
  const normalized=text.replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n");
  const lines=normalized.split(/\n/).map(x=>x.trim()).filter(Boolean);
