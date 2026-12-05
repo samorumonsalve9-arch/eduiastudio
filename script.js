@@ -1,6 +1,7 @@
 // EduIA Studio - interacciones de la primera versión
 const views = {
   dashboard: "Panel principal",
+  planning: "Planificación curricular",
   sessions: "Sesiones de aprendizaje",
   rubrics: "Rúbricas de evaluación",
   activities: "Actividades educativas",
