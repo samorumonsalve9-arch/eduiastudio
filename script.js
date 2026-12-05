@@ -72,24 +72,60 @@ document.getElementById("sessionForm").addEventListener("submit", event => {
   const data = formData(event.currentTarget);
   const duration = data.duration || "Por definir";
   const competence = data.competence || "Precisar la competencia del área según el CNEB.";
-  const context = data.context || "Incorporar una situación cercana a la realidad de los estudiantes.";
+  const performance = data.performance || "Completar con el desempeño o aprendizaje específico correspondiente al grado.";
+  const context = data.context || "Incorporar una situación cercana a la realidad del grupo.";
+  const evidence = data.evidence || "Definir una actuación o producción observable que permita recoger información sobre el aprendizaje.";
+  const criteria = data.criteria || "Precisar criterios observables y coherentes con la competencia, el desempeño y la evidencia.";
+  const resources = data.resources || "Seleccionar recursos pertinentes y disponibles en la institución y comunidad.";
+  const approach = data.approach || "Seleccionar si corresponde, según el propósito y la situación.";
   showOutput("sessionOutput", `
     <div class="generated-content">
-      <div class="eyebrow">BORRADOR EDITABLE · PLANIFICACIÓN</div>
+      <div class="eyebrow">BORRADOR EDITABLE · PLANIFICACIÓN POR COMPETENCIAS</div>
       <h2>Sesión de aprendizaje</h2>
       <div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · ${escapeHtml(duration)}</div>
-      <h3>1. Título o situación de aprendizaje</h3><p>${escapeHtml(data.topic)}</p>
-      <h3>2. Competencia</h3><p>${escapeHtml(competence)}</p>
-      <h3>3. Contexto territorial y sociocultural</h3><p><strong>Macroregión:</strong> ${escapeHtml(data.macroregion || "Por precisar")} · <strong>Departamento:</strong> ${escapeHtml(data.region || "Por precisar")} · <strong>Localidad:</strong> ${escapeHtml(data.locality || "Por precisar")} · <strong>Ámbito:</strong> ${escapeHtml(data.setting || "Por precisar")}</p><p>${escapeHtml(context)}</p>
-      <h3>4. Propósito de aprendizaje</h3><p>Al finalizar la sesión, los estudiantes desarrollarán aprendizajes vinculados con ${escapeHtml(data.topic)}, movilizando la competencia seleccionada y comunicando sus avances mediante una evidencia pertinente.</p>
-      <h3>5. Secuencia sugerida</h3>
+      <h3>1. Título de la sesión</h3><p>${escapeHtml(data.topic)}</p>
+      <h3>2. Contextualización territorial y sociocultural</h3>
+      <p><strong>Macroregión:</strong> ${escapeHtml(data.macroregion || "Por precisar")} · <strong>Departamento:</strong> ${escapeHtml(data.region || "Por precisar")} · <strong>Provincia / distrito:</strong> ${escapeHtml(data.locality || "Por precisar")} · <strong>Ámbito:</strong> ${escapeHtml(data.setting || "Por precisar")}</p>
+      <p>${escapeHtml(context)}</p>
+      <h3>3. Propósito de aprendizaje</h3>
+      <p>Los estudiantes desarrollarán aprendizajes relacionados con ${escapeHtml(data.topic)}, movilizando la competencia indicada y demostrando sus avances mediante una evidencia que permita recoger información para retroalimentar el proceso.</p>
+      <h3>4. Aprendizajes que se movilizan</h3>
+      <p><strong>Competencia:</strong> ${escapeHtml(competence)}</p>
+      <p><strong>Desempeño / aprendizaje específico:</strong> ${escapeHtml(performance)}</p>
+      <p><strong>Enfoque transversal o valor:</strong> ${escapeHtml(approach)}</p>
+      <h3>5. Criterios, evidencia y recursos</h3>
+      <p><strong>Criterios de evaluación:</strong> ${escapeHtml(criteria)}</p>
+      <p><strong>Evidencia:</strong> ${escapeHtml(evidence)}</p>
+      <p><strong>Recursos y materiales:</strong> ${escapeHtml(resources)}</p>
+      <h3>6. Secuencia didáctica sugerida</h3>
+      <h4>Inicio</h4>
       <ul>
-        <li><strong>Inicio:</strong> Presentar una situación contextualizada, recuperar saberes previos y comunicar el propósito y los criterios.</li>
-        <li><strong>Desarrollo:</strong> Proponer actividades retadoras, acompañar la construcción de aprendizajes y brindar retroalimentación oportuna.</li>
-        <li><strong>Cierre:</strong> Socializar evidencias, valorar los avances y promover la metacognición.</li>
+        <li>Presentar una situación o pregunta retadora vinculada con el contexto descrito.</li>
+        <li>Recoger saberes previos mediante preguntas, diálogo breve o una actividad diagnóstica.</li>
+        <li>Comunicar el propósito, la evidencia esperada y los criterios con lenguaje comprensible.</li>
       </ul>
-      <h3>6. Evidencia y evaluación</h3><p>Definir una producción o actuación observable y criterios alineados con la competencia y el propósito.</p>
-      <p><em>Este borrador requiere completar desempeños, criterios, recursos y actividades específicas de acuerdo con la programación curricular.</em></p>
+      <h4>Desarrollo</h4>
+      <ul>
+        <li>Proponer una tarea central que movilice la competencia y permita abordar el desempeño señalado.</li>
+        <li>Organizar el trabajo individual o colaborativo y facilitar recursos adecuados al grupo.</li>
+        <li>Monitorear las actuaciones, formular preguntas que promuevan el razonamiento y recoger evidencias durante el proceso.</li>
+        <li>Brindar retroalimentación descriptiva y oportunidades para revisar o mejorar las producciones.</li>
+      </ul>
+      <h4>Cierre</h4>
+      <ul>
+        <li>Socializar algunas evidencias y contrastarlas con los criterios de evaluación.</li>
+        <li>Promover la metacognición: ¿qué aprendí?, ¿qué estrategia me ayudó?, ¿qué necesito mejorar?</li>
+        <li>Registrar avances y definir próximos pasos de aprendizaje.</li>
+      </ul>
+      <h3>7. Atención a la diversidad</h3>
+      <p>Prever distintas formas de participación y acceso a los recursos; ofrecer apoyos, andamiajes o alternativas de expresión según las características y necesidades identificadas en el grupo.</p>
+      <h3>8. Revisión docente antes de aplicar</h3>
+      <ul>
+        <li>Verificar que competencia, desempeño, propósito, criterios y evidencia estén alineados.</li>
+        <li>Precisar actividades específicas del área y tiempos para cada momento de la sesión.</li>
+        <li>Comprobar que el contexto descrito corresponda a la realidad de los estudiantes, sin estereotipos regionales.</li>
+      </ul>
+      <p><em>Este documento es una estructura inicial generada mediante plantillas locales; no es una respuesta de OpenAI o Gemini ni un formato oficial del MINEDU. Completa y valida desempeños, criterios, actividades y tiempos con el programa curricular y la planificación de tu institución.</em></p>
     </div>
     <div class="output-actions"><button type="button" data-copy>Copiar borrador</button><button type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>`);
   addCopyButton(document.getElementById("sessionOutput"));
