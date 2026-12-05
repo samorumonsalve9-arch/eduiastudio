@@ -80,7 +80,7 @@ document.getElementById("sessionForm").addEventListener("submit", event => {
       <div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · ${escapeHtml(duration)}</div>
       <h3>1. Título o situación de aprendizaje</h3><p>${escapeHtml(data.topic)}</p>
       <h3>2. Competencia</h3><p>${escapeHtml(competence)}</p>
-      <h3>3. Contexto</h3><p>${escapeHtml(context)}</p>
+      <h3>3. Contexto territorial y sociocultural</h3><p><strong>Macroregión:</strong> ${escapeHtml(data.macroregion || "Por precisar")} · <strong>Departamento:</strong> ${escapeHtml(data.region || "Por precisar")} · <strong>Localidad:</strong> ${escapeHtml(data.locality || "Por precisar")} · <strong>Ámbito:</strong> ${escapeHtml(data.setting || "Por precisar")}</p><p>${escapeHtml(context)}</p>
       <h3>4. Propósito de aprendizaje</h3><p>Al finalizar la sesión, los estudiantes desarrollarán aprendizajes vinculados con ${escapeHtml(data.topic)}, movilizando la competencia seleccionada y comunicando sus avances mediante una evidencia pertinente.</p>
       <h3>5. Secuencia sugerida</h3>
       <ul>
@@ -124,7 +124,7 @@ document.getElementById("activityForm").addEventListener("submit", event => {
       <div class="eyebrow">PROPUESTA INICIAL · ACTIVIDAD</div>
       <h2>${escapeHtml(data.type)}</h2>
       <div class="output-meta">${escapeHtml(data.area)} · ${escapeHtml(data.grade)} · ${escapeHtml(data.time || "Tiempo por definir")}</div>
-      <h3>Reto o situación</h3><p>En el contexto de ${escapeHtml(context)}, los estudiantes explorarán el tema ${escapeHtml(data.topic)} y plantearán una respuesta fundamentada.</p>
+      <h3>Reto o situación contextualizada</h3><p><strong>Macroregión:</strong> ${escapeHtml(data.macroregion || "Por precisar")} · <strong>Departamento:</strong> ${escapeHtml(data.region || "Por precisar")}</p><p>En el contexto de ${escapeHtml(context)}, los estudiantes explorarán el tema ${escapeHtml(data.topic)} y plantearán una respuesta fundamentada a partir de su realidad local.</p>
       <h3>Propósito</h3><p>Movilizar aprendizajes del área mediante una experiencia activa vinculada con ${escapeHtml(data.topic)}.</p>
       <h3>Desarrollo sugerido</h3>
       <ul>
