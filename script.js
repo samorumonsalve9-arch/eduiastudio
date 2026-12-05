@@ -333,18 +333,43 @@ document.getElementById("applyProgramExtract")?.addEventListener("click",()=>{
  showToast("Datos sugeridos trasladados. Verifica y completa los campos antes de guardar.");
  document.querySelector('[data-plan-tab="programs"]').click();
 });
+function extractSection(lines,startPattern,stopPattern){
+ const start=lines.findIndex(line=>startPattern.test(line));
+ if(start<0)return "";
+ const first=lines[start].replace(startPattern,"").replace(/^\\s*[:：-]\\s*/,"").trim();
+ const collected=first?[first]:[];
+ for(let i=start+1;i<lines.length;i++){
+  if(stopPattern.test(lines[i]))break;
+  if(/^(?:manual|editorial|edici[oó]n|bibliograf[ií]a|referencias)\\b/i.test(lines[i]))break;
+  if(lines[i].length>2)collected.push(lines[i]);
+ }
+ return collected.join("\\n").trim();
+}
+function compactExtractedLines(text){
+ return text.split(/\\r?\\n/).map(x=>x.replace(/\\s+/g," ").trim()).filter(Boolean);
+}
 document.getElementById("applyUnitExtract")?.addEventListener("click",()=>{
- const text=document.getElementById("unitExtractedText").value, lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), form=document.getElementById("unitForm");
+ const text=document.getElementById("unitExtractedText").value, lines=compactExtractedLines(text), form=document.getElementById("unitForm");
  if(!text.trim()){showToast("Primero extrae el texto del documento.");return;}
- const title=lines.find(x=>/unidad de aprendizaje|unidad [0-9ivx]+|situaci[oó]n significativa/i.test(x))||"Unidad importada";
+ const heading=/^(?:datos generales|situaci[oó]n significativa|producto|evidencia|campo[s]? tem[aá]tico[s]?|desempeños?(?: precisados)?|competencias?(?: transversales)?|capacidades|evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n|enfoques transversales|bibliograf[ií]a|referencias|secuencia de sesiones)\\b/i;
+ const title=lines.find(x=>/^unidad de aprendizaje/i.test(x))||"Unidad importada";
+ const situation=extractSection(lines,/^situaci[oó]n significativa\\s*:?/i,heading);
+ const product=extractSection(lines,/^(?:\\d+(?:\\.\\d+)*\\s*)?(?:producto|evidencia)(?: de aprendizaje)?\\s*:?/i,heading);
+ const topics=extractSection(lines,/^(?:campo[s]? tem[aá]tico[s]?|contenidos?)\\s*:?/i,heading);
+ const performances=extractSection(lines,/^desempeños?(?: precisados)?\\s*:?/i,heading);
+ const assessment=extractSection(lines,/^(?:evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n)\\s*:?/i,heading);
+ const durationLine=lines.find(x=>/\\b(?:duraci[oó]n|semanas)\\b/i.test(x))||"";
+ const durationMatch=durationLine.match(/\\d+\\s*(?:semanas?|d[ií]as?)/i);
  if(!form.elements.title.value)form.elements.title.value=title;
- if(!form.elements.situation.value)form.elements.situation.value=lines.filter(x=>/situaci[oó]n significativa|reto|desaf[ií]o/i.test(x)).join("\n");
- if(!form.elements.product.value)form.elements.product.value=lines.find(x=>/producto|evidencia/i.test(x))||"";
- if(!form.elements.topics.value)form.elements.topics.value=lines.filter(x=>/campo tem[aá]tico|contenido|tema/i.test(x)).join("\n");
- if(!form.elements.performances.value)form.elements.performances.value=lines.filter(x=>/desempeño/i.test(x)).join("\n");
- if(!form.elements.assessment.value)form.elements.assessment.value=lines.filter(x=>/criterio|instrumento|evaluaci[oó]n/i.test(x)).join("\n");
+ if(!form.elements.situation.value&&situation)form.elements.situation.value=situation;
+ if(!form.elements.product.value&&product)form.elements.product.value=product;
+ if(!form.elements.duration.value&&durationMatch)form.elements.duration.value=durationMatch[0];
+ if(!form.elements.topics.value&&topics)form.elements.topics.value=topics;
+ if(!form.elements.performances.value&&performances)form.elements.performances.value=performances;
+ if(!form.elements.assessment.value&&assessment)form.elements.assessment.value=assessment;
  document.querySelector('[data-plan-tab="units"]').click();
- showToast("Datos sugeridos trasladados. Verifica el vínculo y completa la unidad.");
+ const found=[situation,product,topics,performances,assessment].filter(Boolean).length;
+ showToast(found+" secciones identificadas. Revisa los campos y completa lo que no se haya podido reconocer.");
 });
 
 const institutionForm=document.getElementById("institutionForm");
