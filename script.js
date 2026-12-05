@@ -375,7 +375,9 @@ function inferDocumentFields(text){
   return "";
  };
  const area=valueAfter([/(?:1\.2\.\s*)?área\s*[:：-]\s*([^\n.]+)/i]);
- const grade=valueAfter([/nivel\s*\/\s*grado\s*\/\s*sección\s*[:：-]\s*([^\n]+)/i,/grado\s*[:：-]\s*([^\n]+)/i]);
+ const gradeRaw=valueAfter([/nivel\s*\/\s*grado\s*\/\s*sección\s*[:：-]\s*([^\n]+)/i,/grado\s*[:：-]\s*([^\n]+)/i]);
+ const gradeMatch=gradeRaw.match(/(?:secundaria\s*\/\s*)?(1[°º]|2[°º]|3[°º]|4[°º]|5[°º]|primero|segundo|tercero|cuarto|quinto)/i);
+ const grade=gradeMatch?({ "1°":"1.º de secundaria","1º":"1.º de secundaria","2°":"2.º de secundaria","2º":"2.º de secundaria","3°":"3.º de secundaria","3º":"3.º de secundaria","4°":"4.º de secundaria","4º":"4.º de secundaria","5°":"5.º de secundaria","5º":"5.º de secundaria","primero":"1.º de secundaria","segundo":"2.º de secundaria","tercero":"3.º de secundaria","cuarto":"4.º de secundaria","quinto":"5.º de secundaria"}[gradeMatch[1].toLowerCase()]||gradeRaw):gradeRaw;
  const cycle=valueAfter([/ciclo\s*[:：-]\s*([^\n]+)/i]);
  const year=valueAfter([/programación curricular anual\s*((?:19|20)\d{2})/i,/IQUITOS\s*[-–]\s*PERÚ\s*((?:19|20)\d{2})/i,/año académico\s*[:：-]?\s*((?:19|20)\d{2})/i]);
  const competencies=lines.filter(x=>/^RESUELVE PROBLEMAS DE (?:CANTIDAD|REGULARIDAD|FORMA|GESTI)/i.test(x));
