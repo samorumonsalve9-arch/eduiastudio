@@ -31,6 +31,7 @@
       <nav class="main-nav">
         <button class="nav-link" data-view="ptc"><span class="nav-icon">◈</span> Pauta de Trabajo Común</button>
         <button class="nav-link" data-view="library"><span class="nav-icon">▧</span> Biblioteca pedagógica</button>
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span> Configuración de IA</button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -154,6 +155,22 @@
             <aside class="panel side-help"><div class="help-symbol violet-symbol">✳</div><h3>Conecta el aprendizaje con la vida real</h3><p>Una actividad retadora invita a explorar, tomar decisiones, crear, argumentar o resolver una situación relevante.</p><div class="mini-checks"><span>✓ Reto significativo</span><span>✓ Participación activa</span><span>✓ Producto o evidencia</span></div></aside>
           </div>
           <div class="output-panel panel hidden" id="activityOutput" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-heading"><div class="eyebrow">CONFIGURACIÓN DE LA PLATAFORMA</div><h1>Motores de inteligencia artificial</h1><p>EduIA Studio está preparado para trabajar con OpenAI y Google Gemini. Puedes elegir tu proveedor preferido.</p></div>
+          <div class="panel provider-panel">
+            <div class="provider-grid">
+              <button type="button" class="provider-card selected" data-provider="openai" aria-pressed="true">
+                <span class="provider-symbol openai-symbol">✳</span><strong>OpenAI</strong><small>Modelos GPT</small><span class="provider-choice">Proveedor seleccionado</span>
+              </button>
+              <button type="button" class="provider-card" data-provider="gemini" aria-pressed="false">
+                <span class="provider-symbol gemini-symbol">✦</span><strong>Google Gemini</strong><small>Modelos Gemini</small><span class="provider-choice">Seleccionar proveedor</span>
+              </button>
+            </div>
+            <div class="provider-status" id="providerStatus" role="status" aria-live="polite"><strong>Preferencia guardada: OpenAI.</strong><span>La conexión con la API todavía no está activada. Los generadores continúan utilizando sus plantillas locales.</span></div>
+          </div>
+          <div class="notice-box"><strong>Seguridad:</strong> Las claves API se configurarán más adelante en un backend seguro. Nunca las escribas en esta página, en index.html ni en script.js. La preferencia elegida aquí se guarda únicamente en este navegador y todavía no realiza llamadas a ningún proveedor.</div>
         </section>
 
         <section class="view" id="view-ptc">
