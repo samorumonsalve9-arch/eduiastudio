@@ -501,8 +501,6 @@ document.getElementById("applyUnitExtract")?.addEventListener("click",()=>{
  showToast(found+" secciones identificadas. Revisa los campos y completa lo que no se haya podido reconocer.");
 });
 
-const institutionForm=document.getElementById("institutionForm");
-if(institutionForm&&workspace.institution){Object.entries(workspace.institution).forEach(([k,v])=>{if(institutionForm.elements[k])institutionForm.elements[k].value=v;});}
 renderWorkspace();function inferDocumentFields(text){
  const normalized=text.replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n");
  const lines=normalized.split(/\n/).map(x=>x.trim()).filter(Boolean);
