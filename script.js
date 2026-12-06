@@ -281,8 +281,16 @@ function renderWorkspace(){
  const unitFilter=el("unitProgramFilter");
  const selectedProgram=unitFilter?.value||"all";
  if(unitFilter){
-  unitFilter.innerHTML='<option value="all">Todas las programaciones</option>'+workspace.programs.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.title)+' · '+escapeHtml(p.year||"Año no indicado")+'</option>').join("");
-  unitFilter.value=workspace.programs.some(p=>p.id===selectedProgram)?selectedProgram:"all";
+  // Reconstruir las opciones directamente desde los registros institucionales.
+  unitFilter.replaceChildren(new Option("Todas las programaciones","all"));
+  let repaired=false;
+  workspace.programs.forEach((program,index)=>{
+   if(!program.id){program.id=makeId();repaired=true;}
+   const label=[program.title||("Programación "+(index+1)),program.area,program.grade,program.year].filter(Boolean).join(" · ");
+   unitFilter.add(new Option(label,String(program.id)));
+  });
+  if(repaired)saveWorkspace();
+  unitFilter.value=workspace.programs.some(program=>String(program.id)===selectedProgram)?selectedProgram:"all";
  }
  const visibleUnits=unitFilter&&unitFilter.value!=="all"?workspace.units.filter(u=>u.programId===unitFilter.value):workspace.units;
  const summary=el("unitFilterSummary");
