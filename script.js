@@ -417,8 +417,12 @@ function detectAnnualUnits(text){
  const lines=text.replace(/\r/g,"").split(/\n/).map(x=>x.trim()).filter(Boolean),found=[],seen=new Set();
  const add=title=>{
   title=title.replace(/^["“”'«»]+|["“”'«»]+$/g,"").replace(/^t[ií]tulo de la unidad\s*:?/i,"").trim();
-  if(title.length<12||title.length>240)return;
-  const key=title.toLocaleLowerCase("es");if(!seen.has(key)){seen.add(key);found.push({title});}
+  title=title.split(/\s+(?:programaci[oó]n curricular anual|programaci[oó]n anual|matem[aá]tica\s*[·–-]\s*secundaria|secundaria\s*\/\s*1[°º])/i)[0].trim();
+  title=title.replace(/[\s–—-]+$/g,"").replace(/[“”"']+$/g,"").trim();
+  if(title.length<12||title.length>180)return;
+  if(/^(?:programaci[oó]n curricular anual|programaci[oó]n anual|matem[aá]tica\s*[·–-]\s*secundaria)/i.test(title))return;
+  const key=title.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  if(!seen.has(key)){seen.add(key);found.push({title});}
  };
  for(const line of lines){
   if(/^[“"][^”"]{12,240}[”"]$/.test(line))add(line);
