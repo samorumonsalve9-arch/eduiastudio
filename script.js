@@ -278,7 +278,20 @@ function renderWorkspace(){
  el("statUnits").textContent=workspace.units.length;
  el("teacherList").innerHTML=workspace.teachers.length?'<div class="record-list">'+workspace.teachers.map(t=>'<div class="record-item"><div><strong>'+escapeHtml(t.name)+'</strong><small>'+escapeHtml(t.area)+' · '+escapeHtml(t.grade||"Grado no indicado")+' · Secciones: '+escapeHtml(t.sections||"No indicadas")+'</small></div><button class="record-remove" data-remove-teacher="'+t.id+'">Quitar</button></div>').join("")+'</div>':'<div class="empty-state">Aún no hay docentes registrados.</div>';
  el("programList").innerHTML=workspace.programs.length?'<div class="record-list">'+workspace.programs.map(p=>'<div class="record-item"><div><strong>'+escapeHtml(p.title)+'</strong><small>'+escapeHtml(p.area)+' · '+escapeHtml(p.grade)+' · '+escapeHtml(p.year)+' · '+escapeHtml(p.teacher||"Sin responsable asignado")+'</small></div><span class="record-tag">Programación</span></div>').join("")+'</div>':'<div class="empty-state">Aún no hay programaciones registradas.</div>';
- el("unitList").innerHTML=workspace.units.length?'<div class="record-list">'+workspace.units.map(u=>'<div class="record-item"><div><strong>'+escapeHtml(u.title)+'</strong><small>'+escapeHtml(u.programTitle)+' · '+escapeHtml(u.product||"Producto por definir")+' · '+escapeHtml(u.duration||"Duración por definir")+' · '+escapeHtml(u.status||"Ficha pendiente de revisar")+'</small></div><button type="button" class="secondary-button" data-edit-unit="'+u.id+'">'+(u.status==="Ficha completada"?"Editar ficha":"Revisar ficha")+'</button></div>').join("")+'</div>':'<div class="empty-state">Aún no hay unidades registradas.</div>';
+ const unitFilter=el("unitProgramFilter");
+ const selectedProgram=unitFilter?.value||"all";
+ if(unitFilter){
+  unitFilter.innerHTML='<option value="all">Todas las programaciones</option>'+workspace.programs.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.title)+' · '+escapeHtml(p.year||"Año no indicado")+'</option>').join("");
+  unitFilter.value=workspace.programs.some(p=>p.id===selectedProgram)?selectedProgram:"all";
+ }
+ const visibleUnits=unitFilter&&unitFilter.value!=="all"?workspace.units.filter(u=>u.programId===unitFilter.value):workspace.units;
+ const summary=el("unitFilterSummary");
+ if(summary)summary.textContent=visibleUnits.length+" de "+workspace.units.length+" unidades · "+(unitFilter?.value==="all"||!unitFilter?"Todas las programaciones":"Programación seleccionada");
+ el("unitList").innerHTML=visibleUnits.length?'<div class="record-list">'+visibleUnits.map(u=>{
+  const suspicious=/programaci[oó]n curricular anual|programaci[oó]n anual/i.test(u.title);
+  const warning=suspicious?'<small class="field-hint">Revisar: el título podría contener texto del encabezado de la programación. No se ha eliminado.</small>':"";
+  return '<div class="record-item"><div><strong>'+escapeHtml(u.title)+'</strong><small>'+escapeHtml(u.programTitle)+' · '+escapeHtml(u.product||"Producto por definir")+' · '+escapeHtml(u.duration||"Duración por definir")+' · '+escapeHtml(u.status||"Ficha pendiente de revisar")+'</small>'+warning+'</div><button type="button" class="secondary-button" data-edit-unit="'+u.id+'">'+(u.status==="Ficha completada"?"Editar ficha":"Revisar ficha")+'</button></div>';
+ }).join("")+'</div>':'<div class="empty-state">'+(workspace.units.length?"Esta programación todavía no tiene unidades registradas.":"Aún no hay unidades registradas.")+'</div>';
  const teacherSelect=el("programTeacher"), currentTeacher=teacherSelect.value;
  teacherSelect.innerHTML='<option value="">Seleccionar docente (opcional)</option>'+workspace.teachers.map(t=>'<option>'+escapeHtml(t.name)+'</option>').join("");
  if(currentTeacher)teacherSelect.value=currentTeacher;
@@ -286,6 +299,7 @@ function renderWorkspace(){
  programSelect.innerHTML='<option value="">Seleccionar programación</option>'+workspace.programs.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.title)+'</option>').join("");
  if(currentProgram)programSelect.value=currentProgram;
 }
+document.getElementById("unitProgramFilter")?.addEventListener("change",()=>renderWorkspace());
 document.querySelectorAll("[data-plan-tab]").forEach(tab=>tab.addEventListener("click",()=>{
  document.querySelectorAll("[data-plan-tab]").forEach(x=>x.classList.toggle("active",x===tab));
  document.querySelectorAll(".planning-pane").forEach(x=>x.classList.toggle("active",x.id==="plan-"+tab.dataset.planTab));
