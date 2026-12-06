@@ -32,6 +32,16 @@ document.getElementById("menuToggle").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
 
+function unitFieldMismatch(title, fieldText) {
+  const titleText = String(title || "").toLocaleLowerCase("es");
+  const content = String(fieldText || "").toLocaleLowerCase("es");
+  if (!content.trim()) return false;
+  const wellbeing = /bienestar|acompañamiento|tutor[ií]a|convivencia|violencia|prevenci[oó]n|socioemocional|saludable|familia|riesgo/.test(titleText);
+  const mathematics = /adici[oó]n|sustracci[oó]n|n[uú]meros naturales|proporcionalidad|magnitudes|ecuaci[oó]n|fracci[oó]n|geometr[ií]a|estad[ií]stica/.test(content);
+  const mathTitle = /matem[aá]tica|problemas de cantidad|proporcionalidad|n[uú]meros naturales|geometr[ií]a/.test(titleText);
+  const wellbeingContent = /bienestar|acompañamiento|tutor[ií]a|convivencia|violencia|prevenci[oó]n|socioemocional|saludable/.test(content);
+  return (wellbeing && mathematics) || (mathTitle && wellbeingContent);
+}
 function formData(form) {
   return Object.fromEntries(new FormData(form).entries());
 }
@@ -331,7 +341,7 @@ document.getElementById("programForm")?.addEventListener("submit",e=>{
  if(existing){const pos=workspace.programs.findIndex(p=>p.id===id);workspace.programs[pos]=program;}else workspace.programs.push(program);
  detected.forEach(item=>{
   const current=workspace.units.find(u=>u.programId===id&&u.title.toLocaleLowerCase("es")===item.title.toLocaleLowerCase("es"));
-  const values={programId:id,programTitle:program.title,title:item.title,situation:item.situation||current?.situation||"",product:item.product||current?.product||"",duration:item.duration||current?.duration||"",topics:item.topics||current?.topics||"",performances:item.performances||current?.performances||"",assessment:item.assessment||current?.assessment||"",sourceBlock:item.sourceBlock||current?.sourceBlock||"",status:item.extractedFields?"Datos extraídos · validar":(current?.status||"Ficha pendiente de completar"),source:"Programación anual importada",extractedFields:item.extractedFields||current?.extractedFields||0};
+  const values={programId:id,programTitle:program.title,title:item.title,situation:item.situation||current?.situation||"",product:item.product||current?.product||"",duration:item.duration||current?.duration||"",topics:item.topics||current?.topics||"",performances:item.performances||current?.performances||"",assessment:(item.assessment||current?.assessment)&&!unitFieldMismatch(item.title,item.assessment||current?.assessment)?(item.assessment||current?.assessment):"",sourceBlock:item.sourceBlock||current?.sourceBlock||"",status:unitFieldMismatch(item.title,item.assessment||current?.assessment)?"Revisar: posible contenido de otra unidad":(item.extractedFields?"Datos extraídos · validar":(current?.status||"Ficha pendiente de completar")),source:"Programación anual importada",extractedFields:item.extractedFields||current?.extractedFields||0};
   if(current)Object.assign(current,values);else workspace.units.push({...values,id:makeId()});
  });
  window.eduiaDetectedUnits=[];window.eduiaProgramSourceText="";
@@ -343,7 +353,8 @@ document.getElementById("unitList")?.addEventListener("click",e=>{
  const id=e.target.dataset.editUnit;if(!id)return;
  const unit=workspace.units.find(x=>x.id===id);if(!unit)return;
  const form=document.getElementById("unitForm");
- ["title","situation","product","duration","topics","performances","assessment"].forEach(k=>{if(form.elements[k])form.elements[k].value=unit[k]||"";});
+ ["title","situation","product","duration","topics","performances","assessment"].forEach(k=>{if(form.elements[k])form.elements[k].value=(k==="assessment"&&unitFieldMismatch(unit.title,unit[k]))?"":(unit[k]||"");});
+ if(unitFieldMismatch(unit.title,unit.assessment))showToast("Se detectó un posible criterio de otra unidad. El campo se dejó vacío para que lo verifiques.");
  const linkedProgramId=unit.programId||workspace.programs.find(p=>p.title===unit.programTitle)?.id||"";
  form.elements.programId.value=linkedProgramId;
  if(!form.elements.programId.value&&workspace.programs.length===1)form.elements.programId.value=workspace.programs[0].id;
@@ -357,7 +368,7 @@ document.getElementById("unitForm")?.addEventListener("submit",e=>{
  e.preventDefault();const d=formData(e.currentTarget),p=workspace.programs.find(x=>x.id===d.programId);
  if(!p){showToast("Primero registra o selecciona una programación anual.");return;}
  const editingId=d.editingUnitId;delete d.editingUnitId;
- if(editingId){const index=workspace.units.findIndex(x=>x.id===editingId);if(index>=0)workspace.units[index]={...workspace.units[index],...d,programTitle:p.title,status:"Ficha completada"};}
+ if(editingId){const index=workspace.units.findIndex(x=>x.id===editingId);if(index>=0)workspace.units[index]={...workspace.units[index],...d,programTitle:p.title,status:unitFieldMismatch(d.title,d.assessment)?"Revisar: posible contenido de otra unidad":"Ficha completada"};}
  else workspace.units.push({...d,id:makeId(),programTitle:p.title,status:"Ficha registrada"});
  saveWorkspace();e.currentTarget.reset();e.currentTarget.querySelector('button[type="submit"]').textContent="Guardar unidad de aprendizaje";renderWorkspace();showToast(editingId?"Ficha de unidad actualizada.":"Unidad vinculada a su programación anual.");
 });
