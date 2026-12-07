@@ -488,9 +488,61 @@ function inferDocumentFields(text){
  const grade=gradeMatch?({ "1°":"1.º de secundaria","1º":"1.º de secundaria","2°":"2.º de secundaria","2º":"2.º de secundaria","3°":"3.º de secundaria","3º":"3.º de secundaria","4°":"4.º de secundaria","4º":"4.º de secundaria","5°":"5.º de secundaria","5º":"5.º de secundaria","primero":"1.º de secundaria","segundo":"2.º de secundaria","tercero":"3.º de secundaria","cuarto":"4.º de secundaria","quinto":"5.º de secundaria"}[gradeMatch[1].toLowerCase()]||gradeRaw):gradeRaw;
  const cycle=valueAfter([/ciclo\s*[:：-]\s*([^\n]+)/i]);
  const year=valueAfter([/programación curricular anual\s*((?:19|20)\d{2})/i,/(?:[-–]\s*PERÚ|año\s+lectivo|año\s+escolar)\s*[-–]?\s*((?:20)\d{2})/i,/año académico\s*[:：-]?\s*((?:19|20)\d{2})/i]);
- const competencies=lines.filter(x=>/^RESUELVE PROBLEMAS DE (?:CANTIDAD|REGULARIDAD|FORMA|GESTI)/i.test(x));
- const transversal=lines.filter(x=>/^Se desenvuelve en entornos virtuales|^Gestiona su aprendizaje de manera autónoma/i.test(x));
- const competencyBlock=[...competencies,...transversal].join("\n");
+ // Competencias de área del CNEB — enunciados completos por área curricular
+ const CNEB_AREA = [
+  // Comunicación
+  /^Se comunica oralmente en su lengua materna\.?$/i,
+  /^Lee diversos tipos de textos escritos en su lengua materna\.?$/i,
+  /^Escribe diversos tipos de textos en su lengua materna\.?$/i,
+  // Matemática
+  /^Resuelve problemas de cantidad\.?$/i,
+  /^Resuelve problemas de regularidad, equivalencia y cambio\.?$/i,
+  /^Resuelve problemas de forma, movimiento y localización\.?$/i,
+  /^Resuelve problemas de gestión de datos e incertidumbre\.?$/i,
+  // Ciencia y Tecnología
+  /^Indaga mediante métodos científicos para construir conocimientos\.?$/i,
+  /^Explica el mundo físico basándose en conocimientos sobre seres vivos, materia y energía, biodiversidad, Tierra y universo\.?$/i,
+  /^Diseña y construye soluciones tecnológicas para resolver problemas de su entorno\.?$/i,
+  // Ciencias Sociales
+  /^Construye interpretaciones históricas\.?$/i,
+  /^Gestiona responsablemente el espacio y el ambiente\.?$/i,
+  /^Gestiona responsablemente los recursos económicos\.?$/i,
+  // Desarrollo Personal, Ciudadanía y Cívica (DPCC)
+  /^Construye su identidad\.?$/i,
+  /^Convive y participa democráticamente en la búsqueda del bien común\.?$/i,
+  // Inglés como lengua extranjera
+  /^Se comunica oralmente en inglés como lengua extranjera\.?$/i,
+  /^Lee diversos tipos de textos en inglés como lengua extranjera\.?$/i,
+  /^Escribe diversos tipos de textos en inglés como lengua extranjera\.?$/i,
+  // Arte y Cultura
+  /^Aprecia de manera crítica manifestaciones artístico-culturales\.?$/i,
+  /^Crea proyectos desde los lenguajes artísticos\.?$/i,
+  // Educación Física
+  /^Se desenvuelve de manera autónoma a través de su motricidad\.?$/i,
+  /^Asume una vida saludable\.?$/i,
+  /^Interactúa a través de sus habilidades sociomotrices\.?$/i,
+  // Educación para el Trabajo
+  /^Gestiona proyectos de emprendimiento económico o social\.?$/i,
+  // Educación Religiosa
+  /^Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente\.?$/i,
+  /^Asume la experiencia del encuentro personal y comunitario con Dios en su proyecto de vida\.?$/i,
+ ];
+ // Competencias transversales del CNEB (enunciados completos)
+ const CNEB_TRANSVERSAL = [
+  /^Se desenvuelve en entornos virtuales generados por las TIC\.?$/i,
+  /^Gestiona su aprendizaje de manera autónoma\.?$/i,
+ ];
+ // Recolectar sin duplicados, preservando el orden de aparición en el documento
+ const seen = new Set();
+ const competencies = [];
+ const transversal = [];
+ for (const line of lines) {
+  const norm = line.trim();
+  if (seen.has(norm.toLowerCase())) continue;
+  if (CNEB_AREA.some(re => re.test(norm))) { seen.add(norm.toLowerCase()); competencies.push(norm); }
+  else if (CNEB_TRANSVERSAL.some(re => re.test(norm))) { seen.add(norm.toLowerCase()); transversal.push(norm); }
+ }
+ const competencyBlock = [...competencies, ...transversal].join("\n");
  const calendarStart=lines.findIndex(x=>/^CALENDARIZACIÓN\s*:?$/i.test(x));
  const organizationStart=lines.findIndex(x=>/^3\.4\s+ORGANIZACIÓN DE LOS APRENDIZAJES/i.test(x));
  let calendar=calendarStart>=0?lines.slice(calendarStart+1,organizationStart>calendarStart?organizationStart:Math.min(lines.length,calendarStart+130)).join("\n"):"";
