@@ -514,6 +514,10 @@ function inferDocumentFields(text){
   /^Se comunica oralmente en inglés como lengua extranjera\.?$/i,
   /^Lee diversos tipos de textos en inglés como lengua extranjera\.?$/i,
   /^Escribe diversos tipos de textos en inglés como lengua extranjera\.?$/i,
+  // Castellano como segunda lengua (EIB)
+  /^Se comunica oralmente en castellano como segunda lengua\.?$/i,
+  /^Lee diversos tipos de textos escritos en castellano como segunda lengua\.?$/i,
+  /^Escribe diversos tipos de textos en castellano como segunda lengua\.?$/i,
   // Arte y Cultura
   /^Aprecia de manera crítica manifestaciones artístico-culturales\.?$/i,
   /^Crea proyectos desde los lenguajes artísticos\.?$/i,
@@ -524,8 +528,8 @@ function inferDocumentFields(text){
   // Educación para el Trabajo
   /^Gestiona proyectos de emprendimiento económico o social\.?$/i,
   // Educación Religiosa
-  /^Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente\.?$/i,
-  /^Asume la experiencia del encuentro personal y comunitario con Dios en su proyecto de vida\.?$/i,
+  /^Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente, comprendiendo la doctrina de su propia religión, abierto al diálogo con las que le son cercanas\.?$/i,
+  /^Asume la experiencia del encuentro personal y comunitario con Dios en su proyecto de vida en coherencia con su creencia religiosa\.?$/i,
  ];
  // Competencias transversales del CNEB (enunciados completos)
  const CNEB_TRANSVERSAL = [

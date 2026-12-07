@@ -237,22 +237,38 @@ console.log("\nT3-9: Educaci\u00f3n para el Trabajo");
     r.competencies.split("\n").filter(Boolean).length, 1);
 }
 
-// ── T3-10: Educacion Religiosa ────────────────────────────────────────────────
-console.log("\nT3-10: Educaci\u00f3n Religiosa");
+// ── T3-10: Educacion Religiosa — enunciados completos ────────────────────────
+console.log("\nT3-10: Educaci\u00f3n Religiosa (enunciados completos)");
 {
   const doc = makeDoc([
+    "\u00c1rea: Educaci\u00f3n Religiosa",
+    "Grado: 2\u00b0",
+    "Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente, comprendiendo la doctrina de su propia religi\u00f3n, abierto al di\u00e1logo con las que le son cercanas",
+    "Asume la experiencia del encuentro personal y comunitario con Dios en su proyecto de vida en coherencia con su creencia religiosa",
+  ]);
+  const r = inferDocumentFields(doc);
+  assertIncludes("detecta C1 completa 'comprendiendo la doctrina...'",
+    r.competencies, "comprendiendo la doctrina de su propia religi\u00f3n, abierto al di\u00e1logo");
+  assertIncludes("detecta C2 completa '...en coherencia con su creencia religiosa'",
+    r.competencies, "en coherencia con su creencia religiosa");
+  assert("dos competencias de Educaci\u00f3n Religiosa",
+    r.competencies.split("\n").filter(Boolean).length, 2);
+}
+
+// ── T3-10b: Educacion Religiosa — enunciado truncado NO debe coincidir ────────
+console.log("\nT3-10b: Educaci\u00f3n Religiosa (enunciado truncado no coincide)");
+{
+  // Verifica que el enunciado antiguo truncado ya no es suficiente para coincidir
+  const docTruncado = makeDoc([
     "\u00c1rea: Educaci\u00f3n Religiosa",
     "Grado: 2\u00b0",
     "Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente",
     "Asume la experiencia del encuentro personal y comunitario con Dios en su proyecto de vida",
   ]);
-  const r = inferDocumentFields(doc);
-  assertIncludes("detecta 'Construye su identidad como persona humana'",
-    r.competencies, "amada por Dios, digna, libre y trascendente");
-  assertIncludes("detecta 'Asume la experiencia del encuentro personal'",
-    r.competencies, "encuentro personal y comunitario con Dios");
-  assert("dos competencias de Educaci\u00f3n Religiosa",
-    r.competencies.split("\n").filter(Boolean).length, 2);
+  const r = inferDocumentFields(docTruncado);
+  // El enunciado truncado no debe capturarse (el regex exige la cláusula adicional)
+  assert("enunciado truncado de C1 no genera falso positivo",
+    r.competencies.split("\n").filter(Boolean).length, 0);
 }
 
 // ── T3-11: Transversales separadas de las de area ─────────────────────────────
@@ -366,6 +382,52 @@ console.log("\nT3-16: M\u00faltiples \u00e1reas en un mismo documento (sin mezcl
   // transversal siempre al final
   assert("transversal al final",
     lineas[lineas.length - 1], "Se desenvuelve en entornos virtuales generados por las TIC");
+}
+
+// ── T3-17: Castellano como segunda lengua (EIB) ───────────────────────────────
+console.log("\nT3-17: Castellano como segunda lengua (EIB)");
+{
+  const doc = makeDoc([
+    "\u00c1rea: Castellano como segunda lengua",
+    "Grado: 3\u00b0",
+    "Se comunica oralmente en castellano como segunda lengua",
+    "Lee diversos tipos de textos escritos en castellano como segunda lengua",
+    "Escribe diversos tipos de textos en castellano como segunda lengua",
+  ]);
+  const r = inferDocumentFields(doc);
+  assertIncludes("detecta 'Se comunica oralmente en castellano como segunda lengua'",
+    r.competencies, "Se comunica oralmente en castellano como segunda lengua");
+  assertIncludes("detecta 'Lee diversos tipos de textos escritos en castellano como segunda lengua'",
+    r.competencies, "Lee diversos tipos de textos escritos en castellano como segunda lengua");
+  assertIncludes("detecta 'Escribe diversos tipos de textos en castellano como segunda lengua'",
+    r.competencies, "Escribe diversos tipos de textos en castellano como segunda lengua");
+  assert("tres competencias de Castellano L2",
+    r.competencies.split("\n").filter(Boolean).length, 3);
+}
+
+// ── T3-18: Castellano L2 no colisiona con Comunicacion L1 ─────────────────────
+console.log("\nT3-18: Castellano L2 no colisiona con Comunicaci\u00f3n (L1)");
+{
+  // Un documento EIB puede tener ambas áreas; deben distinguirse sin duplicados
+  const doc = makeDoc([
+    "Programaci\u00f3n Curricular Anual 2027",
+    "Se comunica oralmente en su lengua materna",
+    "Lee diversos tipos de textos escritos en su lengua materna",
+    "Escribe diversos tipos de textos en su lengua materna",
+    "Se comunica oralmente en castellano como segunda lengua",
+    "Lee diversos tipos de textos escritos en castellano como segunda lengua",
+    "Escribe diversos tipos de textos en castellano como segunda lengua",
+  ]);
+  const r = inferDocumentFields(doc);
+  const lineas = r.competencies.split("\n").filter(Boolean);
+  assert("seis competencias distintas (3 L1 + 3 L2)", lineas.length, 6);
+  assertIncludes("L1 presente", r.competencies, "en su lengua materna");
+  assertIncludes("L2 presente", r.competencies, "como segunda lengua");
+  // Verificar que no hubo mezcla: L1 y L2 son líneas diferentes
+  const l1 = lineas.filter(l => l.includes("en su lengua materna"));
+  const l2 = lineas.filter(l => l.includes("como segunda lengua"));
+  assert("tres líneas L1 sin contaminación L2", l1.length, 3);
+  assert("tres líneas L2 sin contaminación L1", l2.length, 3);
 }
 
 // ── Resumen ───────────────────────────────────────────────────────────────────
