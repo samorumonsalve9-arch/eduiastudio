@@ -553,7 +553,6 @@ document.getElementById("applyUnitExtract")?.addEventListener("click",()=>{
  showToast(found+" secciones identificadas. Revisa los campos y completa lo que no se haya podido reconocer.");
 });
 
-renderWorkspace();
 const institutionForm=document.getElementById("institutionForm");
 if(institutionForm&&workspace.institution){Object.entries(workspace.institution).forEach(([k,v])=>{if(institutionForm.elements[k])institutionForm.elements[k].value=v;});}
 renderWorkspace();

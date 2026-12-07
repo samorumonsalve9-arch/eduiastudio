@@ -85,13 +85,11 @@ assert("applyProgramExtract referenciado 1 vez en script.js", countId("applyProg
 assert("applyUnitExtract referenciado 1 vez en script.js",    countId("applyUnitExtract"),    1);
 
 // renderWorkspace() se llama desde multiples handlers de eventos (correcto).
-// Al final del archivo aparece dos veces seguidas (T6 pendiente de autorizacion):
-//   renderWorkspace();
-//   const institutionForm = ...
-//   renderWorkspace();
-// Verificamos que ese patron sigue siendo exactamente el que existe (no mas duplicados).
-const tailDouble = (src.match(/renderWorkspace\(\);[\s\S]{0,300}renderWorkspace\(\);\s*$/m) || []).length;
-assert("exactamente un par renderWorkspace al final del archivo (T6 conocido)", tailDouble, 1);
+// T6 corregido: al final del archivo debe aparecer una sola vez, despues de
+// rellenar el formulario de institucion con los datos guardados.
+const tail = src.slice(src.lastIndexOf("const institutionForm"));
+const tailCount = (tail.match(/renderWorkspace\(\)/g) || []).length;
+assert("renderWorkspace() aparece 1 vez al final del archivo (T6 corregido)", tailCount, 1);
 
 // ─────────────────────────────────────────────────────────────
 // T1-Bug3: regex de anio academico generalizado
