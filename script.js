@@ -95,7 +95,7 @@ document.getElementById("sessionForm").addEventListener("submit", event => {
   const purpose = data.purpose || `Al finalizar la sesión, los estudiantes desarrollarán aprendizajes relacionados con ${data.topic} y demostrarán sus avances mediante una evidencia pertinente.`;
   const context = data.context || "Incorporar una situación cercana a la realidad del grupo.";
   const evidence = data.evidence || "Definir una actuación o producción observable.";
-  const criteriaList = (data.criteria || "Comprende el reto y recupera información\\nDesarrolla una respuesta usando estrategias del área\\nComunica y sustenta sus conclusiones").split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+  const criteriaList = (data.criteria || "Comprende el reto y recupera información\nDesarrolla una respuesta usando estrategias del área\nComunica y sustenta sus conclusiones").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
   const resources = data.resources || "Pizarra, cuaderno, materiales del entorno y ficha de trabajo.";
   const approach = data.approach || "Seleccionar si corresponde, según el propósito y la situación.";
   const rubricRows = criteriaList.map((criterion, index) => `<tr><td>${index + 1}. ${escapeHtml(criterion)}</td><td>Lo demuestra con autonomía, precisión y sustento; transfiere lo aprendido a una situación nueva.</td><td>Lo demuestra de acuerdo con lo esperado para el propósito de la sesión.</td><td>Lo demuestra parcialmente; necesita preguntas, pistas o apoyo para completar la tarea.</td><td>Requiere acompañamiento frecuente para iniciar y desarrollar la actuación.</td></tr>`).join("");
