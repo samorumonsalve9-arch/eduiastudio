@@ -1,4 +1,4 @@
-// EduIA Studio - interacciones de la primera versión
+﻿// EduIA Studio - interacciones de la primera versión
 const views = {
   dashboard: "Panel principal",
   planning: "Planificación curricular",
@@ -82,7 +82,7 @@ document.getElementById("sessionForm").addEventListener("submit", event => {
   event.preventDefault();
   const data = formData(event.currentTarget);
   const durationText = data.duration || "90 minutos";
-  const durationMatch = durationText.match(/(\\d+)/);
+  const durationMatch = durationText.match(/(\d+)/);
   const totalMinutes = Math.max(30, Math.min(360, durationMatch ? Number(durationMatch[1]) : 90));
   const startMinutes = Math.round(totalMinutes * 0.17);
   const endMinutes = Math.round(totalMinutes * 0.16);
@@ -487,7 +487,7 @@ function inferDocumentFields(text){
  const gradeMatch=gradeRaw.match(/(?:secundaria\s*\/\s*)?(1[°º]|2[°º]|3[°º]|4[°º]|5[°º]|primero|segundo|tercero|cuarto|quinto)/i);
  const grade=gradeMatch?({ "1°":"1.º de secundaria","1º":"1.º de secundaria","2°":"2.º de secundaria","2º":"2.º de secundaria","3°":"3.º de secundaria","3º":"3.º de secundaria","4°":"4.º de secundaria","4º":"4.º de secundaria","5°":"5.º de secundaria","5º":"5.º de secundaria","primero":"1.º de secundaria","segundo":"2.º de secundaria","tercero":"3.º de secundaria","cuarto":"4.º de secundaria","quinto":"5.º de secundaria"}[gradeMatch[1].toLowerCase()]||gradeRaw):gradeRaw;
  const cycle=valueAfter([/ciclo\s*[:：-]\s*([^\n]+)/i]);
- const year=valueAfter([/programación curricular anual\s*((?:19|20)\d{2})/i,/IQUITOS\s*[-–]\s*PERÚ\s*((?:19|20)\d{2})/i,/año académico\s*[:：-]?\s*((?:19|20)\d{2})/i]);
+ const year=valueAfter([/programación curricular anual\s*((?:19|20)\d{2})/i,/(?:[-–]\s*PERÚ|año\s+lectivo|año\s+escolar)\s*[-–]?\s*((?:20)\d{2})/i,/año académico\s*[:：-]?\s*((?:19|20)\d{2})/i]);
  const competencies=lines.filter(x=>/^RESUELVE PROBLEMAS DE (?:CANTIDAD|REGULARIDAD|FORMA|GESTI)/i.test(x));
  const transversal=lines.filter(x=>/^Se desenvuelve en entornos virtuales|^Gestiona su aprendizaje de manera autónoma/i.test(x));
  const competencyBlock=[...competencies,...transversal].join("\n");
@@ -553,86 +553,7 @@ document.getElementById("applyUnitExtract")?.addEventListener("click",()=>{
  showToast(found+" secciones identificadas. Revisa los campos y completa lo que no se haya podido reconocer.");
 });
 
-renderWorkspace();function inferDocumentFields(text){
- const normalized=text.replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n");
- const lines=normalized.split(/\n/).map(x=>x.trim()).filter(Boolean);
- const valueAfter=(patterns)=>{
-  for(const pattern of patterns){
-   const match=normalized.match(pattern);
-   if(match&&match[1])return match[1].replace(/\s+/g," ").trim().slice(0,220);
-  }
-  return "";
- };
- const area=valueAfter([/(?:1\.2\.\s*)?área\s*[:：-]\s*([^\n.]+)/i]);
- const gradeRaw=valueAfter([/nivel\s*\/\s*grado\s*\/\s*sección\s*[:：-]\s*([^\n]+)/i,/grado\s*[:：-]\s*([^\n]+)/i]);
- const gradeMatch=gradeRaw.match(/(?:secundaria\s*\/\s*)?(1[°º]|2[°º]|3[°º]|4[°º]|5[°º]|primero|segundo|tercero|cuarto|quinto)/i);
- const grade=gradeMatch?({ "1°":"1.º de secundaria","1º":"1.º de secundaria","2°":"2.º de secundaria","2º":"2.º de secundaria","3°":"3.º de secundaria","3º":"3.º de secundaria","4°":"4.º de secundaria","4º":"4.º de secundaria","5°":"5.º de secundaria","5º":"5.º de secundaria","primero":"1.º de secundaria","segundo":"2.º de secundaria","tercero":"3.º de secundaria","cuarto":"4.º de secundaria","quinto":"5.º de secundaria"}[gradeMatch[1].toLowerCase()]||gradeRaw):gradeRaw;
- const cycle=valueAfter([/ciclo\s*[:：-]\s*([^\n]+)/i]);
- const year=valueAfter([/programación curricular anual\s*((?:19|20)\d{2})/i,/IQUITOS\s*[-–]\s*PERÚ\s*((?:19|20)\d{2})/i,/año académico\s*[:：-]?\s*((?:19|20)\d{2})/i]);
- const competencies=lines.filter(x=>/^RESUELVE PROBLEMAS DE (?:CANTIDAD|REGULARIDAD|FORMA|GESTI)/i.test(x));
- const transversal=lines.filter(x=>/^Se desenvuelve en entornos virtuales|^Gestiona su aprendizaje de manera autónoma/i.test(x));
- const competencyBlock=[...competencies,...transversal].join("\n");
- const calendarStart=lines.findIndex(x=>/^CALENDARIZACIÓN\s*:?$/i.test(x));
- const organizationStart=lines.findIndex(x=>/^3\.4\s+ORGANIZACIÓN DE LOS APRENDIZAJES/i.test(x));
- let calendar=calendarStart>=0?lines.slice(calendarStart+1,organizationStart>calendarStart?organizationStart:Math.min(lines.length,calendarStart+130)).join("\n"):"";
- const unitTitles=[];
- for(let i=0;i<lines.length;i++){
-  if(/^“.*”$/.test(lines[i])&&unitTitles.length<8)unitTitles.push(lines[i]);
- }
- if(unitTitles.length)calendar+="\n\nUNIDADES IDENTIFICADAS:\n"+unitTitles.map((x,i)=>"Unidad "+(i+1)+": "+x).join("\n");
- return {
-  title:"Programación Curricular Anual "+(year||"")+" – "+(area||"Área por verificar")+" – "+(grade||"grado por verificar"),
-  area,grade,cycle,year,competencies:competencyBlock,calendar
- };
-}
-document.getElementById("applyProgramExtract")?.addEventListener("click",()=>{
- const text=document.getElementById("programExtractedText").value,d=inferDocumentFields(text),form=document.getElementById("programForm");
- if(!text.trim()){showToast("Primero extrae el texto del documento.");return;}
- const applied=[];
- for(const [key,value] of Object.entries(d)){if(value&&form.elements[key]){form.elements[key].value=value;applied.push(key);}}
- const units=detectAnnualUnits(text);renderDetectedUnits(units);
- showToast(applied.length+" campos sugeridos y "+units.length+" títulos de unidad detectados. Revisa antes de guardar.");
- document.querySelector('[data-plan-tab="programs"]').click();
-});
-function extractSection(lines,startPattern,stopPattern){
- const start=lines.findIndex(line=>startPattern.test(line));
- if(start<0)return "";
- const first=lines[start].replace(startPattern,"").replace(/^\s*[:：-]\s*/,"").trim();
- const collected=first?[first]:[];
- for(let i=start+1;i<lines.length;i++){
-  if(stopPattern.test(lines[i]))break;
-  if(/^(?:manual|editorial|edici[oó]n|bibliograf[ií]a|referencias)\b/i.test(lines[i]))break;
-  if(lines[i].length>2)collected.push(lines[i]);
- }
- return collected.join("\n").trim();
-}
-function compactExtractedLines(text){
- return text.split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
-}
-document.getElementById("applyUnitExtract")?.addEventListener("click",()=>{
- const text=document.getElementById("unitExtractedText").value, lines=compactExtractedLines(text), form=document.getElementById("unitForm");
- if(!text.trim()){showToast("Primero extrae el texto del documento.");return;}
- const heading=/^(?:datos generales|situaci[oó]n significativa|producto|evidencia|campo[s]? tem[aá]tico[s]?|desempeños?(?: precisados)?|competencias?(?: transversales)?|capacidades|evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n|enfoques transversales|bibliograf[ií]a|referencias|secuencia de sesiones)\b/i;
- const title=lines.find(x=>/^unidad de aprendizaje/i.test(x))||"Unidad importada";
- const situation=extractSection(lines,/^situaci[oó]n significativa\s*:?/i,heading);
- const product=extractSection(lines,/^(?:\d+(?:\.\d+)*\s*)?(?:producto|evidencia)(?: de aprendizaje)?\s*:?/i,heading);
- const topics=extractSection(lines,/^(?:campo[s]? tem[aá]tico[s]?|contenidos?)\s*:?/i,heading);
- const performances=extractSection(lines,/^desempeños?(?: precisados)?\s*:?/i,heading);
- const assessment=extractSection(lines,/^(?:evaluaci[oó]n(?: de los aprendizajes)?|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n)\s*:?/i,heading);
- const durationLine=lines.find(x=>/\b(?:duraci[oó]n|semanas)\b/i.test(x))||"";
- const durationMatch=durationLine.match(/\d+\s*(?:semanas?|d[ií]as?)/i);
- if(!form.elements.title.value)form.elements.title.value=title;
- if(!form.elements.situation.value&&situation)form.elements.situation.value=situation;
- if(!form.elements.product.value&&product)form.elements.product.value=product;
- if(!form.elements.duration.value&&durationMatch)form.elements.duration.value=durationMatch[0];
- if(!form.elements.topics.value&&topics)form.elements.topics.value=topics;
- if(!form.elements.performances.value&&performances)form.elements.performances.value=performances;
- if(!form.elements.assessment.value&&assessment)form.elements.assessment.value=assessment;
- document.querySelector('[data-plan-tab="units"]').click();
- const found=[situation,product,topics,performances,assessment].filter(Boolean).length;
- showToast(found+" secciones identificadas. Revisa los campos y completa lo que no se haya podido reconocer.");
-});
-
+renderWorkspace();
 const institutionForm=document.getElementById("institutionForm");
 if(institutionForm&&workspace.institution){Object.entries(workspace.institution).forEach(([k,v])=>{if(institutionForm.elements[k])institutionForm.elements[k].value=v;});}
 renderWorkspace();
