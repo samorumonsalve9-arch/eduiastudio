@@ -415,7 +415,7 @@ document.getElementById("programImportForm")?.addEventListener("submit",e=>handl
 document.getElementById("unitImportForm")?.addEventListener("submit",e=>handleDocumentImport(e,"unitFile","unitImportPreview","unitExtractedText","unidad"));
 function extractAnnualUnitDetails(text,units){
  const lines=text.replace(/\r/g,"").split(/\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
- const heading=/^(?:situaci[oó]n significativa|contexto significativo|reto|desaf[ií]o|preguntas? retadoras?|producto(?:s)?|evidencia(?:s)?|campo[s]? tem[aá]tico[s]?|desempeños?(?: precisados)?|competencias?(?: y capacidades)?|capacidades|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n|evaluaci[oó]n(?: de los aprendizajes)?|prop[oó]sito(?:s)? de aprendizaje|enfoques transversales)\s*:?/i;
+ const heading=/^(?:situaci[oó]n significativa|contexto significativo|reto|desaf[ií]o|preguntas? retadoras?|producto(?:s)?|evidencia(?:s)?|campo[s]? tem[aá]tico[s]?|desempe[nñ]os?(?:\s+(?:precisados?|de(?:l)?\s+grado|del\s+ciclo|priorizados?))?|aprendizajes?\s+esperados?|(?:nivel\s+del\s+)?est[aá]ndares?\s+de\s+aprendizaje|competencias?(?: y capacidades)?|capacidades|criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n|evaluaci[oó]n(?: de los aprendizajes)?|prop[oó]sito(?:s)? de aprendizaje|enfoques transversales)\s*:?/i;
  const clean=arr=>arr.join("\n").trim();
  return units.map((unit,index)=>{
   const key=unit.title.toLocaleLowerCase("es");
@@ -441,7 +441,7 @@ function extractAnnualUnitDetails(text,units){
   }
   const product=section(/^(?:producto(?:s)?|evidencia(?:s)?)\s*:?/i);
   const topics=section(/^(?:campo[s]? tem[aá]tico[s]?)\s*:?/i);
-  const performances=section(/^desempeños?(?: precisados)?\s*:?/i);
+  const performances=section(/^desempe[nñ]os?(?:\s+(?:precisados?|de(?:l)?\s+grado|del\s+ciclo|priorizados?))?\s*:?/i)||section(/^aprendizajes?\s+esperados?\s*:?/i)||section(/^(?:nivel\s+del\s+)?est[aá]ndares?\s+de\s+aprendizaje\s*:?/i);
   const assessment=section(/^(?:criterios? de evaluaci[oó]n|instrumentos? de evaluaci[oó]n|evaluaci[oó]n(?: de los aprendizajes)?)\s*:?/i);
   return {...unit,situation,product,topics,performances,assessment,duration:"",sourceBlock:clean(block),extractedFields:[situation,product,topics,performances,assessment].filter(Boolean).length};
  });
